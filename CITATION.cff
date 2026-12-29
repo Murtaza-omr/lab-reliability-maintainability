@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 53 — Reliability & Maintainability Engineering Lab"
+abstract: "Interactive bilingual university lab: Weibull/exponential/lognormal/normal life distributions with R/F/f/h/MTTF/B10/B50; reliability block diagrams (series/parallel/k-out-of-5/bridge) by exact state enumeration with Birnbaum importance; inherent/operational availability, two/three-state Markov models and power-law NHPP ROCOF (Crow-AMSAA); age-replacement preventive maintenance with numerical optimum; Poisson spares service level and fill rate; editable FMEA with RPN and labelled simplified AP (not official AIAG-VDA); Duane/Crow-AMSAA reliability growth; strict life-data CSV with censored Weibull MLE and labelled approximate Fisher confidence intervals. Labelled educational models, not manufacturer data, safety certification, or critical maintenance decisions."
+authors:
+  - name: "Developer Mortada (المطور مرتضى / MURTAZA)"
+version: "1.0.0"
+date-released: "2026-12-29"
+url: "https://murtaza-omr.github.io/lab-reliability-maintainability/"
+repository-code: "https://github.com/Murtaza-omr/lab-reliability-maintainability"
+license: MIT
+keywords:
+  - reliability engineering
+  - maintainability
+  - Weibull
+  - reliability block diagram
+  - Birnbaum importance
+  - availability
+  - Markov
+  - ROCOF
+  - Crow-AMSAA
+  - FMEA
+  - bilingual
+  - education

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAB 53 — مختبر هندسة الموثوقية وقابلية الصيانة | المطور مرتضى</title>
+<meta name="description" content="Reliability & Maintainability Engineering Lab LAB 53 by Developer Mortada: Weibull/exponential/lognormal/normal life distributions, reliability block diagrams with Birnbaum importance, availability and Markov models, ROCOF/Crow-AMSAA, age-replacement preventive maintenance, Poisson spares, FMEA RPN, Duane growth, strict life-data CSV with censored Weibull MLE. Bilingual Arabic/English, labelled educational models.">
+<style>/* LAB 53 styles + MORTADA ANIMATION SYSTEM v2 */
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#050a18;color:#eaf6ff;line-height:1.65;overflow-x:hidden}
+a{color:#7dd3fc}:focus-visible{outline:3px solid #34d399;outline-offset:2px}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:linear-gradient(90deg,#10b981,#38bdf8,#a78bfa);z-index:99}
+#mzGlow{position:fixed;left:0;top:0;width:420px;height:420px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 65%);transform:translate(-50%,-50%);z-index:0}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.5;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:auto;padding:14px}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;display:inline-flex;align-items:center;min-height:44px;background:#064e3b;color:#fff;padding:8px 14px;border-radius:8px;z-index:100}.skip:focus{top:8px}
+nav{position:sticky;top:8px;z-index:50;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(8,20,42,.85);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:10px 12px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+nav a{text-decoration:none;font-weight:700;font-size:.92rem;padding:10px 10px;border-radius:8px;display:inline-flex;align-items:center;min-height:44px}section.card{scroll-margin-top:176px}nav a:hover{background:rgba(56,189,248,.16)}
+#langBtn{margin-inline-start:auto}
+.btn{position:relative;overflow:hidden;border:0;cursor:pointer;color:#04121f;font-weight:800;padding:10px 18px;border-radius:12px;background:linear-gradient(120deg,#34d399,#38bdf8,#a78bfa,#34d399);background-size:220% 100%;animation:flow 5s linear infinite;min-height:44px}
+.btn.ghost{background:rgba(56,189,248,.14);color:#bae6fd;border:1px solid rgba(125,211,252,.5)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 3.4s ease-in-out infinite}
+@keyframes flow{to{background-position:220% 0}}@keyframes shine{0%,55%{left:-50%}90%,100%{left:120%}}
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.hero{margin-top:16px;border-radius:24px;padding:22px;position:relative;background:linear-gradient(160deg,rgba(10,25,55,.92),rgba(17,12,45,.92));border:1px solid rgba(167,139,250,.45);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.hero::before{content:"";position:absolute;inset:-2px;border-radius:26px;padding:2px;background:conic-gradient(from var(--mz-ang),#10b981,#38bdf8,#a78bfa,#f59e0b,#10b981);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinAng 7s linear infinite;pointer-events:none}
+@keyframes spinAng{to{--mz-ang:360deg}}
+.mz-scene{height:300px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 65%,#3b1d5e,#07122b 70%);border:1px solid rgba(125,211,252,.35)}
+.mz-scene canvas{width:100%;height:100%;display:block}
+.eyebrow{color:#6ee7b7;font-weight:800;letter-spacing:.06em;margin:16px 0 2px}
+h1{font-size:clamp(1.9rem,6vw,3.4rem);line-height:1.2;margin:.1em 0;background:linear-gradient(100deg,#a7f3d0,#7dd3fc,#c4b5fd,#fcd34d,#a7f3d0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite;filter:drop-shadow(0 0 18px rgba(56,189,248,.35))}
+.lead{color:#c7dcf5}.dev{font-weight:800;color:#fde68a}
+.heroLinks{display:flex;gap:10px;flex-wrap:wrap}.heroLinks a{font-weight:800;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+.card{margin-top:18px;border-radius:20px;padding:20px;background:linear-gradient(165deg,rgba(10,24,52,.88),rgba(13,17,40,.88));backdrop-filter:blur(14px);border:1px solid rgba(125,211,252,.28);box-shadow:0 16px 50px rgba(0,0,0,.45);position:relative}
+.card h2{margin-top:0;font-size:1.45rem}.card h2::after{content:"";display:block;height:4px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,#10b981,#38bdf8,#a78bfa,#10b981);background-size:220% 100%;animation:flow 6s linear infinite}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border-radius:16px;padding:14px;background:rgba(14,32,66,.85);border:1px solid rgba(110,231,183,.35);position:relative;overflow:hidden;animation:pulseGlow 3.6s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.2s}.kpi:nth-child(3n+1){animation-delay:.6s}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#10b981,#38bdf8,#a78bfa,#10b981);background-size:220% 100%;animation:flow 5s linear infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 22px rgba(52,211,153,.35)}}
+.kpi span{display:block;color:#a5c8ea;font-size:.86rem}.kpi strong{font-size:1.35rem;background:linear-gradient(100deg,#d1fae5,#bae6fd,#ddd6fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px;color:#c7dcf5;font-weight:600;font-size:.93rem}.fld.wide{margin-bottom:12px}
+input,textarea,select{background:#071633;color:#eaf6ff;border:1px solid rgba(125,211,252,.45);border-radius:10px;padding:10px;font:inherit;min-height:44px;width:100%}
+textarea{min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:16px;direction:ltr;text-align:left}
+.tblwrap{overflow-x:auto;margin-top:14px;border-radius:12px;border:1px solid rgba(125,211,252,.25)}
+table{border-collapse:collapse;width:100%;min-width:520px;background:rgba(7,18,40,.6)}
+th,td{padding:9px 12px;text-align:start;border-bottom:1px solid rgba(125,211,252,.16);font-size:.94rem}
+th{color:#6ee7b7;background:rgba(10,30,60,.8)}td.num{font-variant-numeric:tabular-nums;font-weight:700;color:#dbeafe}
+.warn{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(127,29,29,.45);border:1px solid #f87171;color:#fecaca;font-weight:700}
+.warn.show{display:block}
+.note{color:#a5c8ea;font-size:.92rem}.chart{width:100%;height:260px;display:block;margin-top:14px;background:rgba(5,12,30,.55);border:1px solid rgba(125,211,252,.25);border-radius:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.log{max-height:150px;overflow:auto;background:rgba(5,12,30,.6);border:1px solid rgba(125,211,252,.25);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#c7dcf5}
+footer{margin:22px 0 90px;text-align:center;color:#a5c8ea}
+footer a{font-weight:800;display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
+/* Sabouna */
+#sabBtn{position:fixed;inset-inline-end:16px;bottom:16px;width:64px;height:64px;border-radius:50%;border:2px solid #fca5a5;cursor:pointer;z-index:90;background:radial-gradient(circle at 35% 30%,#fca5a5,#dc2626 55%,#7f1d1d);box-shadow:0 12px 34px rgba(220,38,38,.5);animation:sabFloat 3s ease-in-out infinite}
+@keyframes sabFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:20px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;left:4px;top:6px;width:7px;height:7px;border-radius:50%;background:#111827}
+#sabPanel{position:fixed;inset-inline-end:16px;bottom:92px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 120px));z-index:91;display:none;flex-direction:column;background:rgba(8,18,40,.97);border:1px solid rgba(252,165,165,.55);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.open{display:flex}
+.sabHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(90deg,rgba(220,38,38,.35),rgba(56,189,248,.25));font-weight:900}
+#sabClose{background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.msg{padding:9px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:rgba(56,189,248,.28)}
+.msg.bot{align-self:flex-start;background:rgba(220,38,38,.22);border:1px solid rgba(252,165,165,.35)}
+#sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+#sugg button{background:rgba(56,189,248,.14);color:#bae6fd;border:1px solid rgba(125,211,252,.5);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:.85rem;min-height:44px}
+.sabForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(125,211,252,.25)}
+.sabPrivacy{padding:0 12px 10px;font-size:.8rem;color:#a5c8ea}
+@media (max-width:640px){.mz-scene{height:230px}.card{padding:15px}nav a{padding:8px 6px;font-size:.86rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}#bgCanvas,#mzGlow{display:none}}
+</style></head>
+<body>
+<div id="mzScroll"></div><div id="mzGlow"></div><canvas id="bgCanvas" aria-hidden="true"></canvas>
+<a class="skip" href="#dashboard" data-i18n="skip">تخطَّ إلى لوحة التحكم</a>
+<div class="wrap">
+<nav data-i18n-aria="navAria" aria-label="أقسام المختبر">
+<a href="#dashboard" data-i18n="navDash">اللوحة</a><a href="#dist" data-i18n="nav_dist">التوزيعات</a><a href="#rbd" data-i18n="nav_rbd">RBD</a><a href="#avail" data-i18n="nav_avail">التوفر</a><a href="#pm" data-i18n="nav_pm">الصيانة</a><a href="#spares" data-i18n="nav_spares">قطع الغيار</a><a href="#fmea" data-i18n="nav_fmea">FMEA</a><a href="#growth" data-i18n="nav_growth">النمو</a><a href="#csv" data-i18n="nav_csv">بيانات CSV</a><a href="#limits" data-i18n="navLimits">الحدود</a><a href="#export" data-i18n="navExport">تصدير</a>
+<button id="langBtn" class="btn ghost" type="button">English</button>
+</nav>
+<header class="hero">
+<div class="mz-scene"><canvas id="heroCanvas" role="img" data-i18n-aria="heroAria" aria-label="شبكة موثوقية متحركة بعقد نابضة ومنحنى خطر"></canvas></div>
+<p class="eyebrow"><span data-i18n="brand">مختبرات مرتضى الهندسية والتقنية</span> · <span data-i18n="lab">المختبر 53</span></p>
+<h1 data-i18n="title">مختبر هندسة الموثوقية وقابلية الصيانة</h1>
+<p class="lead" data-i18n="subtitle"></p>
+<p class="dev" data-i18n="dev">المطور مرتضى / Developer Mortada · Developer: MURTAZA</p>
+<div class="heroLinks"><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-i18n="unified">المنصة الموحدة للمختبرات</a><a href="https://murtaza-omr.github.io/" data-i18n="platform">منصة المطور مرتضى</a><button id="resetBtn" class="btn ghost" type="button" data-i18n="resetBtn">إعادة القيم الافتراضية</button></div>
+</header>
+
+<section class="card" id="dashboard">
+<h2 data-i18n="dash">لوحة التحكم الحية</h2>
+<p class="note" data-i18n="dashLead"></p>
+<div class="kpis" id="kpis"></div>
+<canvas class="chart" id="chartDash" role="img" data-i18n-aria="chartDash" aria-label="مؤشرات مختارة"></canvas>
+<p class="note" id="dashStatus" role="status"></p>
+<h3 data-i18n="eventLog">سجل أحداث الجلسة</h3>
+<div class="log" id="eventLog" aria-live="polite"></div>
+</section>
+
+<section class="card" id="dist"><h2 data-i18n="title_dist"></h2><p class="note" data-i18n="lead_dist"></p>
+<div class="grid">
+<label class="fld"><span data-i18n="f_t"></span><input id="in_t" type="number" step="any" value="2000"></label>
+<label class="fld"><span data-i18n="f_beta"></span><input id="in_beta" type="number" step="any" value="2.2"></label>
+<label class="fld"><span data-i18n="f_eta"></span><input id="in_eta" type="number" step="any" value="5000"></label>
+<label class="fld"><span data-i18n="f_gamma"></span><input id="in_gamma" type="number" step="any" value="0"></label>
+<label class="fld"><span data-i18n="f_theta"></span><input id="in_theta" type="number" step="any" value="6000"></label>
+<label class="fld"><span data-i18n="f_muln"></span><input id="in_muln" type="number" step="any" value="8.4"></label>
+<label class="fld"><span data-i18n="f_sigln"></span><input id="in_sigln" type="number" step="any" value="0.55"></label>
+<label class="fld"><span data-i18n="f_muN"></span><input id="in_muN" type="number" step="any" value="5200"></label>
+<label class="fld"><span data-i18n="f_sigN"></span><input id="in_sigN" type="number" step="any" value="1500"></label>
+</div><div class="warn" id="warn_dist" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_dist"></th><th scope="col">R(t)</th><th scope="col">F(t)</th><th scope="col">f(t) /1000h</th><th scope="col">h(t) /1000h</th><th scope="col">MTTF (h)</th><th scope="col">B10 (h)</th><th scope="col">B50 (h)</th></tr></thead><tbody id="out_dist"></tbody></table></div>
+<canvas class="chart" id="chartDist" role="img" data-i18n-aria="chartDist" aria-label="منحنيات الموثوقية"></canvas>
+<p class="note" data-i18n="note_dist"></p></section>
+
+<section class="card" id="rbd"><h2 data-i18n="title_rbd"></h2><p class="note" data-i18n="lead_rbd"></p>
+<div class="grid">
+<label class="fld"><span data-i18n="f_r1"></span><input id="in_r1" type="number" step="any" value="0.95"></label>
+<label class="fld"><span data-i18n="f_r2"></span><input id="in_r2" type="number" step="any" value="0.90"></label>
+<label class="fld"><span data-i18n="f_r3"></span><input id="in_r3" type="number" step="any" value="0.85"></label>
+<label class="fld"><span data-i18n="f_r4"></span><input id="in_r4" type="number" step="any" value="0.92"></label>
+<label class="fld"><span data-i18n="f_r5"></span><input id="in_r5" type="number" step="any" value="0.88"></label>
+<label class="fld"><span data-i18n="f_topo"></span><select id="in_topo"><option value="series" data-i18n="topo_series"></option><option value="parallel" data-i18n="topo_parallel"></option><option value="koutn" data-i18n="topo_koutn"></option><option value="bridge" selected data-i18n="topo_bridge"></option></select></label>
+<label class="fld"><span data-i18n="f_k"></span><input id="in_k" type="number" step="1" value="3"></label>
+</div><div class="warn" id="warn_rbd" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_topo"></th><th scope="col" data-i18n="th_sysR"></th></tr></thead><tbody id="out_rbd"></tbody></table></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_comp"></th><th scope="col">Birnbaum Iᵢ</th></tr></thead><tbody id="out_birn"></tbody></table></div>
+<canvas class="chart" id="chartRbd" role="img" data-i18n-aria="chartRbd" aria-label="أهمية Birnbaum"></canvas>
+<p class="note" data-i18n="note_rbd"></p></section>
+
+<section class="card" id="avail"><h2 data-i18n="title_avail"></h2><p class="note" data-i18n="lead_avail"></p>
+<div class="grid">
+<label class="fld"><span data-i18n="f_mtbf"></span><input id="in_mtbf" type="number" step="any" value="800"></label>
+<label class="fld"><span data-i18n="f_mttr"></span><input id="in_mttr" type="number" step="any" value="8"></label>
+<label class="fld"><span data-i18n="f_mldt"></span><input id="in_mldt" type="number" step="any" value="24"></label>
+<label class="fld"><span data-i18n="f_mission"></span><input id="in_mission" type="number" step="any" value="720"></label>
+<label class="fld"><span data-i18n="f_l1"></span><input id="in_l1" type="number" step="any" value="0.5"></label>
+<label class="fld"><span data-i18n="f_l2"></span><input id="in_l2" type="number" step="any" value="1.2"></label>
+<label class="fld"><span data-i18n="f_mu1"></span><input id="in_mu1" type="number" step="any" value="20"></label>
+<label class="fld"><span data-i18n="f_mu2"></span><input id="in_mu2" type="number" step="any" value="5"></label>
+<label class="fld"><span data-i18n="f_wdeg"></span><input id="in_wdeg" type="number" step="any" value="0.6"></label>
+<label class="fld"><span data-i18n="f_amsaaL"></span><input id="in_amsaaL" type="number" step="any" value="0.08"></label>
+<label class="fld"><span data-i18n="f_amsaaB"></span><input id="in_amsaaB" type="number" step="any" value="0.75"></label>
+<label class="fld"><span data-i18n="f_amsaaT"></span><input id="in_amsaaT" type="number" step="any" value="5000"></label>
+</div><div class="warn" id="warn_avail" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_qty"></th><th scope="col" data-i18n="th_val"></th></tr></thead><tbody id="out_avail"></tbody></table></div>
+<canvas class="chart" id="chartAvail" role="img" data-i18n-aria="chartAvail" aria-label="التوفر العابر"></canvas>
+<p class="note" data-i18n="note_avail"></p></section>
+
+<section class="card" id="pm"><h2 data-i18n="title_pm"></h2><p class="note" data-i18n="lead_pm"></p>
+<div class="grid">
+<label class="fld"><span data-i18n="f_pmBeta"></span><input id="in_pmBeta" type="number" step="any" value="2.5"></label>
+<label class="fld"><span data-i18n="f_pmEta"></span><input id="in_pmEta" type="number" step="any" value="4000"></label>
+<label class="fld"><span data-i18n="f_cp"></span><input id="in_cp" type="number" step="any" value="200"></label>
+<label class="fld"><span data-i18n="f_cf"></span><input id="in_cf" type="number" step="any" value="2000"></label>
+<label class="fld"><span data-i18n="f_insp"></span><input id="in_insp" type="number" step="any" value="500"></label>
+</div><div class="warn" id="warn_pm" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_qty"></th><th scope="col" data-i18n="th_val"></th></tr></thead><tbody id="out_pm"></tbody></table></div>
+<canvas class="chart" id="chartPm" role="img" data-i18n-aria="chartPm" aria-label="معدل كلفة الاستبدال العمري"></canvas>
+<p class="note" data-i18n="note_pm"></p></section>
+
+<section class="card" id="spares"><h2 data-i18n="title_spares"></h2><p class="note" data-i18n="lead_spares"></p>
+<div class="grid">
+<label class="fld"><span data-i18n="f_spRate"></span><input id="in_spRate" type="number" step="any" value="0.4"></label>
+<label class="fld"><span data-i18n="f_spPeriod"></span><input id="in_spPeriod" type="number" step="any" value="2000"></label>
+<label class="fld"><span data-i18n="f_spFleet"></span><input id="in_spFleet" type="number" step="any" value="10"></label>
+<label class="fld"><span data-i18n="f_spStock"></span><input id="in_spStock" type="number" step="1" value="10"></label>
+<label class="fld"><span data-i18n="f_spTarget"></span><input id="in_spTarget" type="number" step="any" value="0.95"></label>
+</div><div class="warn" id="warn_spares" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_qty"></th><th scope="col" data-i18n="th_val"></th></tr></thead><tbody id="out_spares"></tbody></table></div>
+<canvas class="chart" id="chartSpares" role="img" data-i18n-aria="chartSpares" aria-label="توزيع طلب Poisson"></canvas>
+<p class="note" data-i18n="note_spares"></p></section>
+
+<section class="card" id="fmea"><h2 data-i18n="title_fmea"></h2><p class="note" data-i18n="lead_fmea"></p>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_item"></th><th scope="col" data-i18n="th_mode"></th><th scope="col">S</th><th scope="col">O</th><th scope="col">D</th><th scope="col">RPN</th><th scope="col">AP*</th><th scope="col"></th></tr></thead><tbody id="out_fmea"></tbody></table></div>
+<div class="row"><button class="btn ghost" id="fmeaAdd" type="button" data-i18n="fmeaAdd"></button></div>
+<div class="warn" id="warn_fmea" role="alert"></div>
+<p class="note" data-i18n="note_fmea"></p></section>
+
+<section class="card" id="growth"><h2 data-i18n="title_growth"></h2><p class="note" data-i18n="lead_growth"></p>
+<label class="fld wide"><span data-i18n="f_duane"></span><textarea id="in_duane" spellcheck="false"></textarea></label>
+<div class="row"><button class="btn" id="duaneBtn" type="button" data-i18n="duaneBtn"></button><button class="btn ghost" id="duaneSample" type="button" data-i18n="csvSample"></button></div>
+<div class="warn" id="warn_growth" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_qty"></th><th scope="col" data-i18n="th_val"></th></tr></thead><tbody id="out_growth"></tbody></table></div>
+<canvas class="chart" id="chartGrowth" role="img" data-i18n-aria="chartGrowth" aria-label="نمو الموثوقية التراكمي"></canvas>
+<p class="note" data-i18n="note_growth"></p></section>
+
+<section class="card" id="csv"><h2 data-i18n="title_csv"></h2><p class="note" data-i18n="lead_csv"></p>
+<label class="fld wide"><span data-i18n="f_csvText"></span><textarea id="in_csv" spellcheck="false"></textarea></label>
+<label class="fld wide"><span data-i18n="f_csvFile"></span><input id="in_csvFile" type="file" accept=".csv,text/csv"></label>
+<p class="note" id="csvFileName"></p>
+<div class="row"><button class="btn" id="csvBtn" type="button" data-i18n="csvAnalyse"></button><button class="btn ghost" id="csvSample" type="button" data-i18n="csvSample"></button><button class="btn ghost" id="csvClear" type="button" data-i18n="csvClear"></button></div>
+<div class="warn" id="warn_csv" role="alert"></div>
+<div class="tblwrap" tabindex="0"><table><thead><tr><th scope="col" data-i18n="th_qty"></th><th scope="col" data-i18n="th_val"></th></tr></thead><tbody id="out_csv"></tbody></table></div>
+<canvas class="chart" id="chartCsv" role="img" data-i18n-aria="chartCsv" aria-label="ملاءمة Weibull لبيانات العمر"></canvas>
+<p class="note" data-i18n="note_csv"></p></section>
+
+<section class="card" id="limits"><h2 data-i18n="limits"></h2><p data-i18n="limitsBody"></p>
+<p class="note" data-i18n="refsBody"></p></section>
+
+<section class="card" id="export"><h2 data-i18n="export"></h2><p class="note" data-i18n="exportLead"></p>
+<div class="row"><button class="btn" id="dlCsv" type="button" data-i18n="dlCsv"></button><button class="btn ghost" id="dlJson" type="button" data-i18n="dlJson"></button></div></section>
+
+<footer>
+<p><strong data-i18n="contact">التواصل</strong>: Instagram <a href="https://instagram.com/hd34">@hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></p>
+<p data-i18n="dev">المطور مرتضى / Developer Mortada · Developer: MURTAZA</p>
+<p class="note" data-i18n="footerNote"></p>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-haspopup="dialog" aria-controls="sabPanel" aria-expanded="false" aria-label="فتح صابونة AI"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-modal="false" aria-labelledby="sabTitle">
+<div class="sabHead"><span id="sabTitle" data-i18n="sabTitle">صابونة AI</span><button id="sabClose" type="button" data-i18n-aria="sabClose" aria-label="إغلاق صابونة">×</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div id="sugg"></div>
+<div class="sabForm"><input id="chatInput" dir="auto" data-i18n-ph="sabPlaceholder" data-i18n-aria="chatAria" aria-label="سؤال لصابونة AI" placeholder="اسأل…"><button class="btn" id="chatSend" type="button" data-i18n="sabSend">إرسال</button></div>
+<p class="sabPrivacy" data-i18n="sabPrivacy"></p>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let LANG=(new URLSearchParams(location.search).get("lang")==="en")?"en":"ar";
+const T=(ar,en)=>LANG==="ar"?ar:en;
+const I18N={
+skip:["تخطَّ إلى لوحة التحكم","Skip to dashboard"],brand:["مختبرات مرتضى الهندسية والتقنية","MURTAZA ENGINEERING & TECHNOLOGY LABS"],lab:["المختبر 53","LAB 53"],
+title:["مختبر هندسة الموثوقية وقابلية الصيانة","Reliability & Maintainability Engineering Lab"],
+subtitle:["توزيعات عمر Weibull وأسّي ولوغاريتمي طبيعي وطبيعي، مخطط كتل موثوقية RBD بتعداد حالات دقيق وأهمية Birnbaum، توفر وMarkov وROCOF/Crow-AMSAA، صيانة وقائية بالاستبدال العمري، قطع غيار Poisson، ‏FMEA وRPN، نمو Duane، وبيانات عمر CSV صارمة بملاءمة Weibull MLE مع رقابة — حسابات حية بمدخلاتك، نماذج مبسطة موسومة وحدود موثقة.","Weibull/exponential/lognormal/normal life distributions, reliability block diagrams by exact state enumeration with Birnbaum importance, availability/Markov/ROCOF-Crow-AMSAA, age-replacement preventive maintenance, Poisson spares, FMEA RPN, Duane growth, and strict life-data CSV with censored Weibull MLE — live calculations from your inputs, labelled simplified models, documented limits."],
+dev:["المطور مرتضى / Developer Mortada · Developer: MURTAZA","المطور مرتضى / Developer Mortada · Developer: MURTAZA"],
+unified:["المنصة الموحدة للمختبرات","Unified labs platform"],platform:["منصة المطور مرتضى","Developer Mortada platform"],
+navDash:["اللوحة","Dashboard"],navLimits:["الحدود","Limits"],navExport:["تصدير","Export"],langBtn:["English","العربية"],
+dash:["لوحة التحكم الحية","Live dashboard"],
+dashLead:["18 مؤشراً محسوباً الآن من مدخلات الأقسام أدناه. القيم الافتراضية أمثلة تعليمية قابلة للتحرير، ليست بيانات مصنّع ولا قياسات ولا قرارات صيانة حرجة. أي قسم غير صالح يمسح مؤشراته ويظهر تحذيراً بدل قيم قديمة. مؤشرا β من CSV وα من نمو Duane يأتيان افتراضياً من عيّنات اصطناعية موسومة حتى تستبدلها ببياناتك.","18 indicators computed now from the section inputs below. Defaults are editable educational examples, not manufacturer data, measurements, or critical maintenance decisions. An invalid section clears its indicators and shows a warning instead of stale values. The CSV β and Duane α indicators come by default from labelled synthetic samples until you replace them with your data."],
+dashOk:["كل الأقسام صالحة — المؤشرات حية من مدخلاتك.","All sections valid — indicators are live from your inputs."],
+eventLog:["سجل أحداث الجلسة","Session event log"],resetBtn:["إعادة القيم الافتراضية","Reset defaults"],
+limits:["حدود النموذج والتنبيه التعليمي","Model limits & educational disclaimer"],
+limitsBody:["تعليمي فقط: ليس اعتماد سلامة ولا بيانات مصنّع ولا قرارات صيانة حرجة، ولا بديل مهندس موثوقية مرخّص وبيانات ميدانية واختبار فعلي. كل النماذج مبسطة موسومة: مكوّنات RBD مستقلة بلا فشل سبب مشترك، Markov بمعدلات ثابتة، طلب قطع Poisson ثابت المعدل، فترات ثقة تقريبية بمعلومات Fisher، وAP في FMEA تبسيط تعليمي ليس معيار AIAG-VDA الرسمي. التفاصيل في docs/MODEL_NOTES.md والمراجع في docs/REFERENCES.md داخل المستودع.","Educational only: not safety certification, manufacturer data, or critical maintenance decisions, and no substitute for a licensed reliability engineer, field data, and real testing. All models are labelled simplifications: independent RBD components with no common-cause failure, constant-rate Markov models, constant-rate Poisson spares demand, approximate Fisher-information confidence intervals, and FMEA AP is an educational simplification, not the official AIAG-VDA standard. Details in docs/MODEL_NOTES.md and references in docs/REFERENCES.md in the repository."],
+refsBody:["مراجع: O'Connor & Kleyner — Practical Reliability Engineering؛ Meeker & Escobar — Statistical Methods for Reliability Data؛ Crow (1974) AMSAA؛ Duane (1964)؛ Barlow & Proschan؛ AIAG-VDA FMEA Handbook (للمقارنة فقط — AP هنا مبسط).","References: O'Connor & Kleyner, Practical Reliability Engineering; Meeker & Escobar, Statistical Methods for Reliability Data; Crow (1974) AMSAA; Duane (1964); Barlow & Proschan; AIAG-VDA FMEA Handbook (for comparison only — AP here is simplified)."],
+export:["تصدير النتائج","Export results"],
+exportLead:["CSV/JSON بكل المدخلات والنتائج المعروضة مع الوحدات ووسوم المصدر (مدخلاتك مقابل عيّنة اصطناعية). خلايا CSV مهربة من حقن الصيغ والأرقام السالبة تبقى رقمية.","CSV/JSON with all entered inputs and displayed results, units, and source labels (your inputs vs synthetic sample). CSV cells are formula-injection-safe and negative numbers stay numeric."],
+dlCsv:["تنزيل CSV","Download CSV"],dlJson:["تنزيل JSON","Download JSON"],
+contact:["التواصل","Contact"],footerNote:["تعليمي فقط — نماذج مبسطة موسومة، ليست بيانات مصنّع ولا اعتماد سلامة ولا قرارات صيانة حرجة.","Educational only — labelled simplified models, not manufacturer data, safety certification, or critical maintenance decisions."],
+sabTitle:["صابونة AI","Sabouna AI"],sabPlaceholder:["اسأل عن Weibull أو RBD أو FMEA… أو سؤالاً عاماً","Ask about Weibull, RBD, FMEA… or a general question"],
+sabSend:["إرسال","Send"],sabClose:["إغلاق صابونة","Close Sabouna"],sabOpen:["فتح صابونة AI","Open Sabouna AI"],
+sabPrivacy:["أسئلة المختبر المعروفة (Weibull، RBD، توفر، FMEA…) تُجاب محلياً من قيمك الحية ولا تُرسل؛ ما عداها يذهب لخادم صابونة. بلا أي حقل مفتاح API.","Recognised lab questions (Weibull, RBD, availability, FMEA…) are answered locally from your live values and are not sent; anything else goes to the Sabouna server. No API-key field, ever."],
+navAria:["أقسام المختبر","Lab sections"],heroAria:["شبكة موثوقية متحركة بعقد نابضة ومنحنى خطر","Animated reliability network with pulsing nodes and a hazard curve"],
+chatAria:["سؤال لصابونة AI","Question for Sabouna AI"],chartDash:["مؤشرات مختارة (٪)","Selected indicators (%)"],
+chartDist:["منحنيات R(t) للتوزيعات الأربعة","R(t) curves for the four distributions"],chartRbd:["أهمية Birnbaum لكل مكوّن","Birnbaum importance per component"],
+chartAvail:["توفر Markov العابر A(t)","Transient Markov availability A(t)"],chartPm:["معدل كلفة الاستبدال العمري مقابل T","Age-replacement cost rate vs T"],
+chartSpares:["توزيع طلب Poisson","Poisson demand distribution"],chartGrowth:["فشل تراكمي وملاءمة Crow-AMSAA","Cumulative failures & Crow-AMSAA fit"],
+chartCsv:["R(t) بملاءمة Weibull MLE ونقاط Kaplan-Meier تقريبية","Weibull MLE R(t) with approximate Kaplan-Meier points"],
+th_dist:["التوزيع","Distribution"],th_topo:["الطوبولوجيا","Topology"],th_sysR:["موثوقية النظام","System reliability"],
+th_comp:["المكوّن","Component"],th_qty:["الكمية","Quantity"],th_val:["القيمة","Value"],
+th_item:["العنصر","Item"],th_mode:["نمط الفشل","Failure mode"],
+nav_dist:["التوزيعات","Distributions"],title_dist:["١ · توزيعات العمر R(t)/F(t)/f(t)/h(t)","1 · Life Distributions R(t)/F(t)/f(t)/h(t)"],
+lead_dist:["Weibull ‏R=exp(−((t−γ)/η)^β) وh=(β/η)((t−γ)/η)^(β−1)، أسّي بمعدل ثابت، لوغاريتمي طبيعي، وطبيعي (قد يعطي كتلة لعمر سالب — موسوم). B10/B50 عمرا 10٪/50٪ فشل. β<1 فشل مبكر، β=1 عشوائي، β>1 اهتراء.","Weibull R=exp(−((t−γ)/η)^β), h=(β/η)((t−γ)/η)^(β−1); constant-hazard exponential; lognormal; normal (can put mass on negative life — labelled). B10/B50 are 10%/50% failure lives. β<1 infant mortality, β=1 random, β>1 wear-out."],
+note_dist:["المنحنى: R(t) للأربعة حتى ضعف أكبر B50 تقريباً، والخط العمودي عند t. η هي B63.2 فقط عند γ=0 (عموماً γ+η). الطبيعي غير مقطوع عند الصفر — إن كان μ/σ صغيراً فهو غير مناسب فيزيائياً وقد تظهر B-life سالبة.","Chart: R(t) for all four up to about twice the largest B50, vertical line at t. η is B63.2 only when γ=0 (generally γ+η). The normal is not truncated at zero — with small μ/σ it is physically unsuitable and B-life can be negative."],
+nav_rbd:["RBD","RBD"],title_rbd:["٢ · مخطط كتل الموثوقية RBD وأهمية Birnbaum","2 · Reliability Block Diagram & Birnbaum Importance"],
+lead_rbd:["خمسة مكوّنات مستقلة (بلا فشل سبب مشترك — موسوم). تسلسلي/توازي/k-out-of-5/جسر (A,B مدخلان، C جسر، D,E مخرجان) بتعداد حالات دقيق 2⁵. Birnbaum ‏Iᵢ=R_sys(pᵢ=1)−R_sys(pᵢ=0) للطوبولوجيا المختارة.","Five independent components (no common-cause failure — labelled). Series/parallel/k-out-of-5/bridge (A,B inputs, C bridge, D,E outputs) by exact 2⁵ state enumeration. Birnbaum Iᵢ=R_sys(pᵢ=1)−R_sys(pᵢ=0) for the selected topology."],
+note_rbd:["الاستقلالية افتراض قوي: الفشل المشترك والبيئة والتدهور المرتبط غير ممثلة. k يخص k-out-of-5 فقط.","Independence is a strong assumption: common-cause failure, environment, and correlated degradation are not modelled. k applies to k-out-of-5 only."],
+topo_series:["تسلسلي (الكل)","Series (all)"],topo_parallel:["توازي (أي واحد)","Parallel (any)"],topo_koutn:["k من 5","k-out-of-5"],topo_bridge:["جسر","Bridge"],
+nav_avail:["التوفر","Availability"],title_avail:["٣ · التوفر وقابلية الإصلاح وMarkov وROCOF","3 · Availability, Maintainability, Markov & ROCOF"],
+lead_avail:["MTBF هنا متوسط زمن التشغيل بين الأعطال. A inherent=MTBF/(MTBF+MTTR)، A operational تقريبي مع تأخير لوجستي MLDT (مبسط موسوم)، Markov حالتين عابر A(t) ببدء سليم، وثلاث حالات (سليم/متدهور/متعطل) بمعدلات ثابتة ووزن تدهور، وROCOF لقانون قوة NHPP ‏(Crow-AMSAA): ‏N(t)=λt^β وρ(t)=λβt^(β−1).","MTBF here is mean up time between failures. A inherent=MTBF/(MTBF+MTTR); approximate operational availability with logistics delay MLDT (labelled simplification); two-state transient Markov A(t) starting up; three-state (up/degraded/down) constant-rate Markov with degradation weight; power-law NHPP ROCOF (Crow-AMSAA): N(t)=λt^β, ρ(t)=λβt^(β−1)."],
+note_avail:["المعدلات الثابتة تعني زمن إقامة أسّياً. ROCOF شدة عملية قابلة للإصلاح، بخلاف h(t) خطر أول فشل الشرطي في قسم التوزيعات؛ و1/ρ MTBF لحظي تقليدي لا توقع فجوة دقيق. β<1 تحسّن، β>1 تدهور.","Constant rates imply exponential sojourn times. ROCOF is repairable-system intensity, unlike h(t) first-failure hazard in the distributions section; 1/ρ is conventional instantaneous MTBF, not an exact next-gap expectation. β<1 improvement, β>1 deterioration."],
+nav_pm:["الصيانة","Maintenance"],title_pm:["٤ · صيانة وقائية: استبدال عمري وفحص دوري","4 · Preventive Maintenance: Age Replacement & Inspection"],
+lead_pm:["معدل كلفة الاستبدال العمري g(T)=[Cp·R(T)+Cf·F(T)]/∫₀ᵀR(s)ds لعمر Weibull، بحث عددي عن T* المثلى. β≤1 لا أمثلية منتهية عادة (تشغيل حتى الفشل). الفحص الدوري من حالة جديدة: F(τ) وتأخير كشف شرطي دقيق لنفس Weibull في أول فترة.","Age-replacement cost rate g(T)=[Cp·R(T)+Cf·F(T)]/∫₀ᵀR(s)ds for Weibull life, numerically optimised T*. With β≤1 there is usually no finite optimum (run to failure). Periodic inspection from new: F(τ) and the exact conditional detection delay for the same Weibull in the first interval."],
+note_pm:["الكلف ثابتة بلا خصم ولا توقف مجدول ولا قطع مشتركة — نموذج تعليمي مبسط موسوم.","Constant costs, no discounting, scheduled downtime, or shared spares — a labelled educational simplification."],
+nav_spares:["قطع الغيار","Spares"],title_spares:["٥ · قطع غيار بطلب Poisson","5 · Spares with Poisson Demand"],
+lead_spares:["طلب متوسط μ=(معدل/1000)×فترة×أسطول، طلب Poisson ثابت المعدل (مبسط موسوم: لا إصلاح/إعادة ولا مهلة متغيرة). مستوى خدمة P(D≤s)، معدل تلبية fill rate=1−E[(D−s)⁺]/μ، ومخزون أمثل أصغر s يحقق الهدف.","Mean demand μ=(rate/1000)×period×fleet, constant-rate Poisson demand (labelled simplification: no repair/return loop or variable lead time). Service level P(D≤s), fill rate=1−E[(D−s)⁺]/μ, optimal stock = smallest s meeting the target."],
+note_spares:["مستوى الخدمة نوع أول P(D≤s) وfill rate نوع ثانٍ؛ المخزون الأمثل لهدف مستوى الخدمة فقط. μ مقيد ≤500. الطلب الحقيقي قد يكون متكتلاً أو موسمياً.","Service level is type-I P(D≤s), fill rate is type-II; optimal stock targets service level only. μ is capped at 500. Real demand may be lumpy or seasonal."],
+nav_fmea:["FMEA","FMEA"],title_fmea:["٦ · تحليل أنماط الفشل FMEA وRPN","6 · FMEA & Risk Priority Number"],
+lead_fmea:["جدول قابل للتحرير: S شدة وO حدوث وD كشف (10 = الأصعب كشفاً) من 1 إلى 10 أعداد صحيحة، RPN=S×O×D، وAP* مبسط تعليمي موسوم (ليس معيار AIAG-VDA الرسمي): عالٍ إن S≥9 أو RPN≥200 أو (S≥7 وO≥6)، متوسط إن RPN≥80 أو S≥7، وإلا منخفض.","Editable table: S severity, O occurrence, D detection (10 = hardest to detect), integers 1 to 10, RPN=S×O×D, and labelled educational simplified AP* (not the official AIAG-VDA standard): High if S≥9 or RPN≥200 or (S≥7 and O≥6), Medium if RPN≥80 or S≥7, else Low."],
+note_fmea:["الصفوف الافتراضية أمثلة تعليمية. RPN له عيوب معروفة (قيم متساوية بمخاطر مختلفة) — استخدم S وAP معاً، ولا تعتمد عليه وحده لقرارات سلامة.","Default rows are educational examples. RPN has known flaws (equal values, different risks) — use S and AP together, never RPN alone for safety decisions."],
+fmeaAdd:["+ إضافة صف","Add row"],fmeaDel:["حذف","Delete"],
+nav_growth:["النمو","Growth"],title_growth:["٧ · نمو الموثوقية Duane / Crow-AMSAA","7 · Reliability Growth: Duane / Crow-AMSAA"],
+lead_growth:["بيانات فشل تراكمية صارمة: ترويسة time,cumulative_failures، زمن متزايد تماماً وعدد تراكمي غير متناقص ≥1. ملاءمة ln N=ln λ+β ln t بالمربعات الصغرى، α=1−β معدل نمو Duane، وMTBF لحظي t/(β·N(t)).","Strict cumulative-failure data: header time,cumulative_failures, strictly increasing time, non-decreasing cumulative count ≥1. Least-squares fit ln N=ln λ+β ln t, Duane growth rate α=1−β, instantaneous MTBF t/(β·N(t))."],
+note_growth:["العيّنة المدمجة اصطناعية موسومة. تعديل النص يلغي النتائج حتى تعيد الملاءمة. النموذج يفترض إصلاحاً تصحيحياً مستمراً بلا تغييرات تصميم منفصلة.","The built-in sample is labelled synthetic. Editing the text invalidates results until you refit. The model assumes continuous corrective action with no discrete design changes."],
+duaneBtn:["لائم النمو","Fit growth"],
+nav_csv:["بيانات CSV","Life CSV"],title_csv:["٨ · بيانات عمر CSV صارمة وملاءمة Weibull MLE مع رقابة","8 · Strict Life-Data CSV & Censored Weibull MLE"],
+lead_csv:["ترويسة exact: ‏time,status وقيم status هي failed أو censored بالضبط (حالة أحرف صغيرة، رقابة يمينية؛ مسافات حول الخلايا تُقصّ). أرقام عشرية منتهية موجبة فقط، رفض مع أرقام الأسطر، بلا تطبيع صامت، حد 5000 صف و2MB. ملاءمة Weibull MLE عددية مع رقابة وفترات ثقة تقريبية موسومة بمعلومات Fisher.","Exact header time,status with status exactly failed or censored (lowercase, right censoring; spaces around cells are trimmed). Positive finite decimals only, rejected rows reported with line numbers, no silent normalisation, 5000-row and 2MB caps. Numerical censored Weibull MLE with labelled approximate Fisher-information confidence intervals."],
+note_csv:["العيّنة المدمجة اصطناعية موسومة في الواجهة والتصدير؛ تعديل النص بعد التحليل يلغي النتائج. نقاط Kaplan-Meier تقريبية للعرض فقط. الرقابة اليسارية/الفترية غير مدعومة.","The built-in sample is labelled synthetic in UI and exports; editing after analysis invalidates results. Kaplan-Meier points are approximate, for display only. Left/interval censoring is not supported."],
+csvAnalyse:["حلّل CSV","Analyse CSV"],csvSample:["عيّنة اصطناعية (موسومة)","Synthetic sample (labelled)"],csvClear:["مسح CSV","Clear CSV"],
+f_t:["زمن المهمة t (h)","Mission time t (h)"],f_beta:["Weibull β (—)","Weibull β (—)"],f_eta:["Weibull η عمر مميز (h)","Weibull η characteristic life (h)"],
+f_gamma:["Weibull γ عمر خالٍ من الفشل (h)","Weibull γ failure-free life (h)"],f_theta:["أسّي θ=MTTF (h)","Exponential θ=MTTF (h)"],
+f_muln:["لوغاريتمي طبيعي μln (ln h)","Lognormal μln (ln h)"],f_sigln:["لوغاريتمي طبيعي σln (—)","Lognormal σln (—)"],
+f_muN:["طبيعي μ (h)","Normal μ (h)"],f_sigN:["طبيعي σ (h)","Normal σ (h)"],
+f_r1:["R₁ مكوّن A (—)","R₁ component A (—)"],f_r2:["R₂ مكوّن B (—)","R₂ component B (—)"],f_r3:["R₃ مكوّن C/الجسر (—)","R₃ component C/bridge (—)"],
+f_r4:["R₄ مكوّن D (—)","R₄ component D (—)"],f_r5:["R₅ مكوّن E (—)","R₅ component E (—)"],
+f_topo:["الطوبولوجيا المختارة","Selected topology"],f_k:["k (لـk-out-of-5)","k (for k-out-of-5)"],
+f_mtbf:["MTBF (h)","MTBF (h)"],f_mttr:["MTTR (h)","MTTR (h)"],f_mldt:["تأخير لوجستي MLDT (h)","Logistics delay MLDT (h)"],
+f_mission:["زمن مهمة التوفر العابر (h)","Transient-availability mission time (h)"],
+f_l1:["λ₁ سليم→متدهور (/1000h)","λ₁ up→degraded (/1000h)"],f_l2:["λ₂ متدهور→متعطل (/1000h)","λ₂ degraded→down (/1000h)"],
+f_mu1:["μ₁ متدهور→سليم (/1000h)","μ₁ degraded→up (/1000h)"],f_mu2:["μ₂ متعطل→سليم (/1000h)","μ₂ down→up (/1000h)"],
+f_wdeg:["وزن حالة التدهور (0–1)","Degraded-state weight (0–1)"],
+f_amsaaL:["Crow-AMSAA λ (عند t بوحدة h)","Crow-AMSAA λ (t in h)"],f_amsaaB:["Crow-AMSAA β (—)","Crow-AMSAA β (—)"],f_amsaaT:["زمن ROCOF ‏T (h)","ROCOF time T (h)"],
+f_pmBeta:["β عمر الاستبدال (—)","Age-replacement life β (—)"],f_pmEta:["η عمر الاستبدال (h)","Age-replacement life η (h)"],
+f_cp:["كلفة استبدال وقائي Cp","Preventive replacement cost Cp"],f_cf:["كلفة استبدال بعد فشل Cf","Failure replacement cost Cf"],
+f_insp:["فترة فحص دوري τ (h)","Inspection interval τ (h)"],
+f_spRate:["معدل طلب/فشل (/1000h لكل وحدة)","Demand/failure rate (/1000h per unit)"],f_spPeriod:["فترة التغطية (h)","Coverage period (h)"],
+f_spFleet:["حجم الأسطول (وحدات)","Fleet size (units)"],f_spStock:["مخزون حالي s (قطع)","Current stock s (units)"],
+f_spTarget:["هدف مستوى الخدمة (0–1)","Service-level target (0–1)"],
+f_duane:["بيانات تراكمية CSV ‏(time,cumulative_failures)","Cumulative data CSV (time,cumulative_failures)"],
+f_csvText:["نص CSV ‏(time,status)","CSV text (time,status)"],f_csvFile:["أو ارفع ملف CSV","Or upload a CSV file"],
+kpi_kR:["Weibull R(t) ٪","Weibull R(t) %"],kpi_kF:["Weibull F(t) ٪","Weibull F(t) %"],kpi_kHaz:["خطر Weibull h(t) /1000h","Weibull hazard h(t) /1000h"],
+kpi_kMTTF:["Weibull MTTF ‏(h)","Weibull MTTF (h)"],kpi_kB10:["Weibull B10 ‏(h)","Weibull B10 (h)"],kpi_kB50:["Weibull B50 ‏(h)","Weibull B50 (h)"],
+kpi_kSysR:["موثوقية نظام RBD ٪","RBD system reliability %"],kpi_kBirn:["أقصى Birnbaum","Max Birnbaum"],
+kpi_kAi:["توفر inherent ٪","Inherent availability %"],kpi_kAo:["توفر operational ٪","Operational availability %"],
+kpi_kMarkov:["توفر Markov ثلاثي ٪","3-state Markov availability %"],kpi_kROCOF:["ROCOF ‏/1000h","ROCOF /1000h"],
+kpi_kAgeCost:["معدل كلفة عمرية مثلى /h","Optimal age-replacement cost rate /h"],kpi_kSpareOpt:["مخزون قطع أمثل","Optimal spare stock"],
+kpi_kFill:["Fill rate ٪","Fill rate %"],kpi_kRPN:["أقصى RPN","Max RPN"],kpi_kDuane:["معدل نمو Duane α","Duane growth rate α"],
+kpi_kCsvBeta:["β ملاءمة CSV ‏(MLE)","CSV fitted β (MLE)"]
+};
+/* ---------- helpers ---------- */
+const fmt=(v,d=4)=>{if(v===null||v===undefined||!isFinite(v))return "—";if(v!==0&&(Math.abs(v)>=1e7||Math.abs(v)<1e-4))return v.toExponential(3);return Number(v.toFixed(d)).toString();};
+const pct=v=>fmt(v*100,3);
+function err(ar,en){const e=new Error(en);e.ar=ar;e.en=en;return e;}
+function num(id,min,max,opts){opts=opts||{};const raw=$(id).value.trim();const v=Number(raw);
+ if(raw===""||!isFinite(v))throw err("قيمة غير رقمية في أحد المدخلات — صحّحها.","A non-numeric input value — please correct it.");
+ if(opts.int&&!Number.isInteger(v))throw err("يلزم عدد صحيح في أحد المدخلات.","An integer is required in one input.");
+ if(min!==null&&v<min)throw err("قيمة دون الحد الأدنى المسموح ("+min+").","A value is below the allowed minimum ("+min+").");
+ if(max!==null&&v>max)throw err("قيمة فوق الحد الأقصى المسموح ("+max+").","A value exceeds the allowed maximum ("+max+").");
+ return v;}
+function rows(tbodyId,list){const tb=$(tbodyId);tb.textContent="";
+ list.forEach(r=>{const tr=document.createElement("tr");
+  r.forEach((c,i)=>{const td=document.createElement("td");if(i>0)td.className="num";td.textContent=String(c);tr.appendChild(td);});
+  tb.appendChild(tr);});}
+const events=[];
+function logEvent(ar,en){events.unshift({ar,en,time:new Date()});if(events.length>30)events.pop();renderLog();}
+function renderLog(){const el=$("eventLog");el.textContent="";
+ events.forEach(e=>{const d=document.createElement("div");d.textContent=e.time.toLocaleTimeString(LANG==="ar"?"ar-EG":"en-GB")+" — "+(LANG==="ar"?e.ar:e.en);el.appendChild(d);});}
+/* ---------- special functions ---------- */
+function gammaln(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+ if(x<0.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*x))-gammaln(1-x);
+ x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);
+ return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+const gammaFn=x=>Math.exp(gammaln(x));
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);
+ const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+const normCdf=z=>0.5*(1+erf(z/Math.SQRT2));
+function normInv(p){const a=[-3.969683028665376e1,2.209460984245205e2,-2.759285984469534e2,1.383577518672690e2,-3.066479806614716e1,2.506628277459239];
+ const b=[-5.447609879822406e1,1.615858368580409e2,-1.556989798598866e2,6.680131188771972e1,-1.328068155288572e1];
+ const c=[-7.784894002430293e-3,-3.223964580411365e-1,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783];
+ const d=[7.784695709041462e-3,3.224671290700398e-1,2.445134137142996,3.754408661907416];
+ const pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ if(p<=1-pl){q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
+ q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+function gammaincLower(s,x){/* regularised P(s,x) */
+ if(x<=0)return 0;
+ if(x<s+1){let ap=s,sum=1/s,del=sum;for(let n=0;n<500;n++){ap+=1;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-14)break;}
+  return sum*Math.exp(-x+s*Math.log(x)-gammaln(s));}
+ let b=x+1-s,c=1e300,d=1/b,h=d;
+ for(let i=1;i<500;i++){const an=-i*(i-s);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-14)break;}
+ return 1-Math.exp(-x+s*Math.log(x)-gammaln(s))*h;}
+/* ---------- state ---------- */
+const STATE={dist:null,rbd:null,avail:null,pm:null,spares:null,fmea:null,growth:null,csv:null};
+const KPI_DEFS=["kR","kF","kHaz","kMTTF","kB10","kB50","kSysR","kBirn","kAi","kAo","kMarkov","kROCOF","kAgeCost","kSpareOpt","kFill","kRPN","kDuane","kCsvBeta"];
+const KPI_VAL={};
+function buildKpis(){const box=$("kpis");box.textContent="";
+ KPI_DEFS.forEach(k=>{const d=document.createElement("div");d.className="kpi";
+  const s=document.createElement("span");s.textContent=I18N["kpi_"+k][LANG==="ar"?0:1];
+  const st=document.createElement("strong");st.id="kpi_"+k;st.textContent="—";
+  d.appendChild(s);d.appendChild(st);box.appendChild(d);});}
+function setKpi(k,v){KPI_VAL[k]=v;const el=$("kpi_"+k);if(el)el.textContent=(v===null||v===undefined)?"—":v;}
+/* ---------- charts ---------- */
+function prepCanvas(cv){const dpr=Math.min(window.devicePixelRatio||1,2);
+ const w=cv.clientWidth||600,h=cv.clientHeight||260;
+ const W=Math.round(w*dpr),H=Math.round(h*dpr);
+ if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.direction="ltr";ctx.textAlign="left";return{ctx,w,h};}
+const COLORS=["#34d399","#38bdf8","#a78bfa","#f59e0b","#f87171"];
+function lineChart(id,series,xLabel,yLabel,points,vline,opts){opts=opts||{};
+ series=series.map(s=>({name:s.name,color:s.color,pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))}));
+ points=(points||[]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+ const cv=$(id);if(!cv)return;const{ctx,w,h}=prepCanvas(cv);
+ ctx.clearRect(0,0,w,h);const padL=54,padR=14,padT=16,padB=36;
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ series.forEach(s=>s.pts.forEach(p=>{xmin=Math.min(xmin,p[0]);xmax=Math.max(xmax,p[0]);ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1]);}));
+ (points||[]).forEach(p=>{xmin=Math.min(xmin,p[0]);xmax=Math.max(xmax,p[0]);ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1]);});
+ if(!isFinite(xmin)){ctx.fillStyle="#a5c8ea";ctx.fillText("—",w/2,h/2);return;}
+ if(xmax===xmin)xmax=xmin+1;if(ymax===ymin)ymax=ymin+1;
+ const yPad=(ymax-ymin)*0.08;ymin-=yPad;ymax+=yPad;
+ if(opts.ymin!==undefined)ymin=opts.ymin;if(opts.ymax!==undefined)ymax=opts.ymax;
+ const X=v=>padL+(v-xmin)/(xmax-xmin)*(w-padL-padR),Y=v=>h-padB-(v-ymin)/(ymax-ymin)*(h-padT-padB);
+ ctx.strokeStyle="rgba(125,211,252,.3)";ctx.fillStyle="#a5c8ea";ctx.font="11px system-ui";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const yv=ymin+(ymax-ymin)*i/4,y=Y(yv);
+  ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+  ctx.fillText(fmt(yv,3),6,y+4);
+  const xv=xmin+(xmax-xmin)*i/4;ctx.fillText(fmt(xv,3),X(xv)-12,h-18);}
+ ctx.fillText(xLabel||"",w/2-30,h-4);ctx.fillText(yLabel||"",6,12);
+ if(vline!==undefined&&vline>=xmin&&vline<=xmax){ctx.strokeStyle="#fde68a";ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(X(vline),padT);ctx.lineTo(X(vline),h-padB);ctx.stroke();ctx.setLineDash([]);}
+ series.forEach((s,si)=>{ctx.strokeStyle=s.color||COLORS[si%5];ctx.lineWidth=2.2;ctx.beginPath();
+  s.pts.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  ctx.fillStyle=s.color||COLORS[si%5];const perRow=Math.max(1,Math.floor((w-padL-padR)/150));
+  ctx.fillText(s.name||"",padL+8+(si%perRow)*150,padT+2+Math.floor(si/perRow)*14);});
+ (points||[]).forEach(p=>{ctx.fillStyle="#fde68a";ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),3.5,0,7);ctx.fill();});}
+function barChart(id,labels,values,yLabel){
+ const cv=$(id);if(!cv)return;const{ctx,w,h}=prepCanvas(cv);ctx.clearRect(0,0,w,h);
+ const padL=54,padR=14,padT=16,padB=40;let ymax=Math.max(...values.filter(v=>isFinite(v)),0);if(ymax<=0)ymax=1;ymax*=1.15;
+ const Y=v=>h-padB-v/ymax*(h-padT-padB);
+ ctx.strokeStyle="rgba(125,211,252,.3)";ctx.fillStyle="#a5c8ea";ctx.font="11px system-ui";
+ for(let i=0;i<=4;i++){const yv=ymax*i/4,y=Y(yv);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(fmt(yv,3),6,y+4);}
+ ctx.fillText(yLabel||"",6,12);
+ const bw=(w-padL-padR)/values.length;
+ const labelStep=Math.max(1,Math.ceil(34/bw));
+ values.forEach((v0,i)=>{const x=padL+i*bw+bw*0.18,bwid=bw*0.64;
+  if(v0===null||v0===undefined||!isFinite(v0)){ctx.fillStyle="#f87171";ctx.fillText("—",x,h-padB-6);
+   if(i%labelStep===0){ctx.fillStyle="#a5c8ea";ctx.fillText(labels[i]||"",x,h-22);}return;}
+  const v=v0;
+  const g=ctx.createLinearGradient(0,Y(v),0,h-padB);g.addColorStop(0,COLORS[i%5]);g.addColorStop(1,"rgba(56,189,248,.25)");
+  ctx.fillStyle=g;ctx.fillRect(x,Y(v),bwid,h-padB-Y(v));
+  if(bw>16){ctx.fillStyle="#eaf6ff";ctx.fillText(fmt(v,3),x,Y(v)-5);}
+  if(i%labelStep===0){ctx.fillStyle="#a5c8ea";ctx.fillText(labels[i]||"",x,h-22);}});}
+/* ---------- 1 distributions ---------- */
+function distCalc(){
+ const t=num("in_t",0,1e9),beta=num("in_beta",0.05,100),eta=num("in_eta",1e-9,1e12),gam=num("in_gamma",0,1e12);
+ const theta=num("in_theta",1e-9,1e12),muln=num("in_muln",-50,50),sigln=num("in_sigln",1e-9,10);
+ const muN=num("in_muN",-1e12,1e12),sigN=num("in_sigN",1e-9,1e12);
+ if(gam>=eta*1e6)throw err("γ كبيرة جداً مقارنة بـη.","γ is implausibly large compared with η.");
+ const weib={name:"Weibull",
+  R:x=>x<=gam?1:Math.exp(-Math.exp(beta*Math.log((x-gam)/eta))),
+  h:x=>{if(x<gam)return 0;if(x===gam)return beta<1?Infinity:(beta===1?1/eta:0);
+   return Math.exp(Math.log(beta/eta)+(beta-1)*Math.log((x-gam)/eta));},
+  mttf:gam+eta*gammaFn(1+1/beta),Bp:p=>gam+eta*Math.pow(-Math.log(1-p),1/beta)};
+ const expo={name:T("أسّي","Exponential"),R:x=>Math.exp(-x/theta),h:()=>1/theta,
+  mttf:theta,Bp:p=>-theta*Math.log(1-p)};
+ const logn={name:T("لوغاريتمي طبيعي","Lognormal"),
+  R:x=>x<=0?1:1-normCdf((Math.log(x)-muln)/sigln),
+  h:x=>{if(x<=0)return 0;const z=(Math.log(x)-muln)/sigln;
+   if(z>8)return z/(sigln*x*(1-1/(z*z)));
+   const R=1-normCdf(z);return Math.exp(-z*z/2)/(x*sigln*Math.sqrt(2*Math.PI)*R);},
+  mttf:Math.exp(muln+sigln*sigln/2),Bp:p=>Math.exp(muln+sigln*normInv(p))};
+ const norm={name:T("طبيعي","Normal"),R:x=>1-normCdf((x-muN)/sigN),
+  h:x=>{const z=(x-muN)/sigN;
+   if(z>8)return z/(sigN*(1-1/(z*z)));
+   const R=1-normCdf(z);return Math.exp(-z*z/2)/(sigN*Math.sqrt(2*Math.PI)*R);},
+  mttf:muN,Bp:p=>muN+sigN*normInv(p)};
+ const dists=[weib,expo,logn,norm].map(d=>{const R=d.R(t),h=d.h(t);
+  const f=isFinite(h)?h*R:(R>0?Infinity:0);
+  return{name:d.name,R,F:1-R,f,h,mttf:d.mttf,B10:d.Bp(0.1),B50:d.Bp(0.5),fn:d};});
+ rows("out_dist",dists.map(d=>[d.name,fmt(d.R,6),fmt(d.F,6),fmt(d.f*1000,5),isFinite(d.h)?fmt(d.h*1000,5):"∞",fmt(d.mttf,2),fmt(d.B10,2),fmt(d.B50,2)]));
+ const w=dists[0];
+ setKpi("kR",pct(w.R));setKpi("kF",pct(w.F));setKpi("kHaz",isFinite(w.h)?fmt(w.h*1000,5):"∞");
+ setKpi("kMTTF",fmt(w.mttf,1));setKpi("kB10",fmt(w.B10,1));setKpi("kB50",fmt(w.B50,1));
+ const xmax=Math.max(...dists.map(d=>d.B50))*2,t2=Math.max(xmax,t*1.2,1);
+ lineChart("chartDist",dists.map((d,i)=>({name:d.name,color:COLORS[i],
+  pts:Array.from({length:121},(_,j)=>{const x=t2*j/120;return[x,d.fn.R(x)];})})),
+  "t (h)","R(t)",null,t,{ymin:0,ymax:1.02});
+ STATE.dist={inputs:{t,beta,eta,gamma:gam,theta,muln,sigln,muN,sigN},
+  results:dists.map(d=>({name:d.name,R:d.R,F:d.F,f_per_1000h:d.f*1000,h_per_1000h:d.h*1000,MTTF_h:d.mttf,B10_h:d.B10,B50_h:d.B50}))};}
+/* ---------- 2 RBD ---------- */
+function structFn(topo,k,s){/* s: boolean[5] working */
+ if(topo==="series")return s.every(Boolean);
+ if(topo==="parallel")return s.some(Boolean);
+ if(topo==="koutn")return s.filter(Boolean).length>=k;
+ /* bridge: A=s0,B=s1,C=s2,D=s3,E=s4 */
+ return (s[0]&&s[3])||(s[1]&&s[4])||(s[0]&&s[2]&&s[4])||(s[1]&&s[2]&&s[3]);}
+function sysR(topo,k,p){let total=0;
+ for(let mask=0;mask<32;mask++){const s=[];let prob=1;
+  for(let i=0;i<5;i++){const on=!!(mask&(1<<i));s.push(on);prob*=on?p[i]:1-p[i];}
+  if(structFn(topo,k,s))total+=prob;}
+ return total;}
+function rbdCalc(){
+ const p=[1,2,3,4,5].map(i=>num("in_r"+i,0,1));
+ const topo=$("in_topo").value,k=num("in_k",1,5,{int:true});
+ const topos=["series","parallel","koutn","bridge"];
+ const names={series:T("تسلسلي","Series"),parallel:T("توازي","Parallel"),koutn:T(k+" من 5",k+"-out-of-5"),bridge:T("جسر","Bridge")};
+ const Rs={};topos.forEach(tp=>Rs[tp]=sysR(tp,k,p));
+ rows("out_rbd",topos.map(tp=>[(tp===topo?"▶ ":"")+names[tp],fmt(Rs[tp],6)+"  ("+pct(Rs[tp])+"%)"]));
+ const birn=p.map((_,i)=>{const p1=p.slice(),p0=p.slice();p1[i]=1;p0[i]=0;
+  return sysR(topo,k,p1)-sysR(topo,k,p0);});
+ rows("out_birn",birn.map((b,i)=>[T("مكوّن ","Component ")+"ABCDE"[i]+" (R="+fmt(p[i],4)+")",fmt(b,6)]));
+ setKpi("kSysR",pct(Rs[topo]));setKpi("kBirn",fmt(Math.max(...birn),5));
+ barChart("chartRbd",["A","B","C","D","E"],birn,"Birnbaum I");
+ STATE.rbd={inputs:{p,topology:topo,k},results:{system_R:Rs,birnbaum:birn,selected_R:Rs[topo]}};}
+/* ---------- 3 availability ---------- */
+function availCalc(){
+ const mtbf=num("in_mtbf",1e-9,1e12),mttr=num("in_mttr",0,1e12),mldt=num("in_mldt",0,1e12);
+ const mission=num("in_mission",0,1e12);
+ const l1=num("in_l1",0,1e9)/1000,l2=num("in_l2",0,1e9)/1000;
+ const mu1=num("in_mu1",0,1e9)/1000,mu2=num("in_mu2",0,1e9)/1000;
+ const wdeg=num("in_wdeg",0,1);
+ const aL=num("in_amsaaL",1e-12,1e12),aB=num("in_amsaaB",1e-6,100),aT=num("in_amsaaT",1e-9,1e12);
+ const Ai=mtbf/(mtbf+mttr),Ao=mtbf/(mtbf+mttr+mldt);
+ const lam=1/mtbf,mu=mttr>0?1/mttr:Infinity;
+ const Ainf=mttr===0?1:mu/(lam+mu);
+ const At=mttr===0?1:Ainf+(1-Ainf)*Math.exp(-(lam+mu)*mission);
+ /* 3-state balance: pi0*l1=pi1*(mu1+l2)... solve via linear equations (up,deg,down) */
+ /* pi_up*l1 = pi_deg*mu1 + pi_down*mu2 ; pi_deg*(mu1+l2)=pi_up*l1 ; sum=1 */
+ let piUp,piDeg,piDown;
+ if(l1===0){piUp=1;piDeg=0;piDown=0;}
+ else if(mu1+l2===0){piUp=0;piDeg=1;piDown=0;} /* degraded absorbing */
+ else if(l2>0&&mu2===0){piUp=0;piDeg=0;piDown=1;} /* down absorbing */
+ else{const rDeg=l1/(mu1+l2);
+  const rDown=mu2>0?(rDeg*l2)/mu2:0;
+  const wMax=Math.max(1,rDeg,rDown);
+  const w0=1/wMax,w1=rDeg/wMax,w2=rDown/wMax,wSum=w0+w1+w2;
+  piUp=w0/wSum;piDeg=w1/wSum;piDown=w2/wSum;}
+ const A3=piUp+wdeg*piDeg;
+ const cumN=aL*Math.pow(aT,aB),rocof=aL*aB*Math.pow(aT,aB-1);
+ if(!isFinite(cumN)||!isFinite(rocof))
+  throw err("فيض عددي في Crow-AMSAA (λ/β/T كبيرة جداً) — قلّل القيم.","Numerical overflow in Crow-AMSAA (λ/β/T too large) — reduce the values.");
+ const instMtbf=rocof>0?1/rocof:Infinity;
+ rows("out_avail",[
+  [T("توفر inherent ‏MTBF/(MTBF+MTTR)","Inherent availability MTBF/(MTBF+MTTR)"),fmt(Ai,6)+" ("+pct(Ai)+"%)"],
+  [T("توفر operational تقريبي (مع MLDT، مبسط)","Approx. operational availability (with MLDT, simplified)"),fmt(Ao,6)+" ("+pct(Ao)+"%)"],
+  [T("معدل فشل λ=1/MTBF ‏(/1000h)","Failure rate λ=1/MTBF (/1000h)"),fmt(lam*1000,5)],
+  [T("معدل إصلاح μ=1/MTTR ‏(/1000h)","Repair rate μ=1/MTTR (/1000h)"),mttr===0?"∞":fmt(mu*1000,4)],
+  [T("Markov حالتين: توفر توازني","2-state Markov steady availability"),fmt(Ainf,6)],
+  [T("Markov حالتين: A(t) عند زمن المهمة","2-state Markov A(t) at mission time"),fmt(At,6)+" ("+pct(At)+"%)"],
+  [T("Markov ثلاثي: π سليم/متدهور/متعطل","3-state Markov π up/degraded/down"),fmt(piUp,5)+" / "+fmt(piDeg,5)+" / "+fmt(piDown,5)],
+  [T("Markov ثلاثي: توفر موزون","3-state weighted availability"),fmt(A3,6)+" ("+pct(A3)+"%)"],
+  [T("Crow-AMSAA: فشل تراكمي متوقع N(T)","Crow-AMSAA expected cumulative failures N(T)"),fmt(cumN,4)],
+  [T("ROCOF ‏ρ(T) ‏(/1000h)","ROCOF ρ(T) (/1000h)"),fmt(rocof*1000,5)],
+  [T("MTBF لحظي 1/ρ(T) ‏(h)","Instantaneous MTBF 1/ρ(T) (h)"),fmt(instMtbf,2)]]);
+ setKpi("kAi",pct(Ai));setKpi("kAo",pct(Ao));setKpi("kMarkov",pct(A3));setKpi("kROCOF",fmt(rocof*1000,5));
+ const tmax=Math.max(mission*1.5,10);
+ lineChart("chartAvail",[{name:"A(t)",color:COLORS[0],pts:Array.from({length:101},(_,j)=>{
+   const x=tmax*j/100;return[x,mttr===0?1:Ainf+(1-Ainf)*Math.exp(-(lam+mu)*x)];})}],
+  "t (h)","A(t)",null,mission,{ymin:0,ymax:1.02});
+ STATE.avail={inputs:{mtbf,mttr,mldt,mission,l1_per_1000h:l1*1000,l2_per_1000h:l2*1000,mu1_per_1000h:mu1*1000,mu2_per_1000h:mu2*1000,wdeg,amsaa_lambda:aL,amsaa_beta:aB,amsaa_T:aT},
+  results:{A_inherent:Ai,A_operational_approx:Ao,lambda_per_1000h:lam*1000,mu_per_1000h:mttr===0?null:mu*1000,
+   markov2_steady:Ainf,markov2_A_mission:At,pi_up:piUp,pi_degraded:piDeg,pi_down:piDown,A_3state_weighted:A3,
+   amsaa_N_T:cumN,rocof_per_1000h:rocof*1000,instant_mtbf_h:instMtbf}};}
+/* ---------- 4 preventive maintenance ---------- */
+function weibR(x,beta,eta){return Math.exp(-Math.pow(x/eta,beta));}
+function weibIntR(Tv,beta,eta){/* ∫0^T R(s)ds = eta/beta * gamma(1/beta) * P(1/beta,(T/eta)^beta) */
+ const lg=beta*Math.log(Tv/eta);
+ if(lg>60)return eta*gammaFn(1+1/beta); /* R≈0 beyond, integral ≈ MTTF */
+ if(lg<-60)return Tv; /* R≈1 on [0,T] */
+ return eta/beta*gammaFn(1/beta)*gammaincLower(1/beta,Math.exp(lg));}
+function pmCalc(){
+ const beta=num("in_pmBeta",0.05,100),eta=num("in_pmEta",1e-9,1e12);
+ const cp=num("in_cp",0,1e15),cf=num("in_cf",0,1e15),insp=num("in_insp",1e-9,1e12);
+ if(cp<=0||cf<=0)throw err("يلزم Cp>0 وCf>0 — كلفة صفر تجعل الأمثلية منحلّة (T*→0).","Cp>0 and Cf>0 are required — a zero cost makes the optimum degenerate (T*→0).");
+ const g=Tv=>{const R=weibR(Tv,beta,eta);return (cp*R+cf*(1-R))/weibIntR(Tv,beta,eta);};
+ const mttf=eta*gammaFn(1+1/beta),gRun=cf/mttf;
+ /* golden search on log T */
+ let a=Math.log(eta*1e-4),b=Math.log(eta*20);
+ const gr=(Math.sqrt(5)-1)/2;let c=b-gr*(b-a),d=a+gr*(b-a);
+ for(let i=0;i<200;i++){if(g(Math.exp(c))<g(Math.exp(d))){b=d;d=c;c=b-gr*(b-a);}else{a=c;c=d;d=a+gr*(b-a);}}
+ const Tstar=Math.exp((a+b)/2),gStar=g(Tstar);
+ const finite=gStar<gRun*(1-1e-9)&&Tstar<eta*19;
+ const Ftau=1-weibR(insp,beta,eta);
+ const condMean=Ftau>0?(weibIntR(insp,beta,eta)-insp*weibR(insp,beta,eta))/Ftau:0;
+ const inspDelay=Ftau>0?insp-condMean:0;
+ rows("out_pm",[
+  [T("MTTF ‏(h)","MTTF (h)"),fmt(mttf,2)],
+  [T("معدل كلفة التشغيل حتى الفشل Cf/MTTF ‏(/h)","Run-to-failure cost rate Cf/MTTF (/h)"),fmt(gRun,6)],
+  [T("فترة استبدال مثلى T* ‏(h)","Optimal replacement age T* (h)"),finite?fmt(Tstar,2):T("لا أمثلية عملية ضمن نطاق البحث — شغّل حتى الفشل","No practical finite optimum in search range — run to failure")],
+  [T("معدل كلفة مثلى g(T*) ‏(/h)","Optimal cost rate g(T*) (/h)"),fmt(finite?gStar:gRun,6)],
+  [T("R(T*) عند الأمثلية","R(T*) at optimum"),finite?fmt(weibR(Tstar,beta,eta),6):"—"],
+  [T("توفير مقابل التشغيل حتى الفشل ٪","Saving vs run-to-failure %"),finite?fmt((1-gStar/gRun)*100,3):"0"],
+  [T("فحص: F(τ) احتمال فشل في أول فترة من حالة جديدة","Inspection: F(τ) failure prob. in first interval from new"),fmt(Ftau,6)],
+  [T("فحص: تأخير كشف متوسط شرطي τ−E[t|t<τ] ‏(h)","Inspection: conditional mean detection delay τ−E[t|t<τ] (h)"),fmt(inspDelay,2)]]);
+ setKpi("kAgeCost",fmt(finite?gStar:gRun,6));
+ const tmax=eta*3;
+ lineChart("chartPm",[{name:"g(T)",color:COLORS[1],pts:Array.from({length:121},(_,j)=>{
+   const x=eta*0.02+(tmax-eta*0.02)*j/120;return[x,g(x)];})}],
+  "T (h)","g(T) /h",finite?[[Tstar,gStar]]:[[eta,g(eta)]],finite?Tstar:undefined,
+  {ymin:0,ymax:Math.max((finite?gStar:gRun)*2.2,gRun*1.25)});
+ STATE.pm={inputs:{beta,eta,cp,cf,inspection_interval:insp},
+  results:{mttf_h:mttf,run_to_failure_cost_rate:gRun,finite_optimum:finite,
+   T_star_h:finite?Tstar:null,g_star:finite?gStar:gRun,R_T_star:finite?weibR(Tstar,beta,eta):null,
+   saving_pct:finite?(1-gStar/gRun)*100:0,inspection_F_tau:Ftau,inspection_mean_delay_h:inspDelay}};}
+/* ---------- 5 spares ---------- */
+function poissonPmf(mu,k){let p=Math.exp(-mu);for(let i=1;i<=k;i++)p*=mu/i;return p;}
+function sparesCalc(){
+ const rate=num("in_spRate",0,1e9),period=num("in_spPeriod",0,1e12),fleet=num("in_spFleet",0,1e9,{int:true});
+ const stock=num("in_spStock",0,2000,{int:true}),target=num("in_spTarget",0,1);
+ const mu=rate/1000*period*fleet;
+ if(mu>500)throw err("متوسط الطلب μ="+fmt(mu,1)+" فوق حد 500 للحساب الدقيق — قلّل المعدل/الفترة/الأسطول.","Mean demand μ="+fmt(mu,1)+" exceeds the 500 cap for exact computation — reduce rate/period/fleet.");
+ if(target>=1&&mu>0)throw err("هدف خدمة 100٪ مستحيل بطلب Poisson غير محدود.","A 100% service target is impossible with unbounded Poisson demand.");
+ /* single recurrence pass over pmf */
+ const pmfArr=[Math.exp(-mu)];
+ const kNeed=Math.max(stock,Math.ceil(mu+12*Math.sqrt(mu||1))+20);
+ for(let k=1;k<=kNeed+2000;k++){pmfArr.push(pmfArr[k-1]*mu/k);
+  if(k>kNeed&&pmfArr[k]<1e-18)break;}
+ let cdf=0;for(let k=0;k<=stock;k++)cdf+=pmfArr[k]||0;
+ let short=0;for(let k=stock+1;k<pmfArr.length;k++)short+=(k-stock)*pmfArr[k];
+ const fill=mu>0?1-short/mu:1;
+ let opt=0,c=pmfArr[0];while(c<target&&opt<pmfArr.length-1){opt++;c+=pmfArr[opt];}
+ rows("out_spares",[
+  [T("متوسط طلب μ","Mean demand μ"),fmt(mu,4)],
+  [T("انحراف معياري √μ","Std. deviation √μ"),fmt(Math.sqrt(mu),4)],
+  [T("مستوى خدمة عند المخزون الحالي P(D≤s)","Service level at current stock P(D≤s)"),fmt(cdf,6)+" ("+pct(cdf)+"%)"],
+  [T("نقص متوقع E[(D−s)⁺]","Expected shortage E[(D−s)⁺]"),fmt(short,5)],
+  [T("Fill rate","Fill rate"),fmt(fill,6)+" ("+pct(fill)+"%)"],
+  [T("مخزون أمثل للهدف","Optimal stock for target"),String(opt)],
+  [T("مستوى خدمة عند الأمثل","Service level at optimal stock"),fmt(c,6)]]);
+ setKpi("kSpareOpt",String(opt));setKpi("kFill",pct(fill));
+ const kmax=Math.min(Math.max(opt,stock,Math.ceil(mu+4*Math.sqrt(mu||1)))+2,160);
+ barChart("chartSpares",Array.from({length:kmax+1},(_,k)=>String(k)),
+  Array.from({length:kmax+1},(_,k)=>pmfArr[k]||0),"P(D=k)");
+ STATE.spares={inputs:{rate_per_1000h:rate,period_h:period,fleet,stock,target},
+  results:{mu,std_dev:Math.sqrt(mu),service_level:cdf,expected_shortage:short,fill_rate:fill,optimal_stock:opt,service_at_optimal:c}};}
+/* ---------- 6 FMEA ---------- */
+const FMEA_DEFAULTS=[
+ {itemAr:"محمل المضخة",itemEn:"Pump bearing",modeAr:"انحشار بسبب فقدان التزييت",modeEn:"Seizure from lubricant loss",S:8,O:4,D:5},
+ {itemAr:"لوحة التحكم",itemEn:"Control board",modeAr:"انحراف شيخوخة المكثفات",modeEn:"Capacitor ageing drift",S:6,O:5,D:7},
+ {itemAr:"مانع التسرب",itemEn:"Seal",modeAr:"تسرب عبر مانع عمود الدوران",modeEn:"Leak past shaft seal",S:9,O:3,D:4},
+ {itemAr:"محرك المروحة",itemEn:"Fan motor",modeAr:"انهيار عزل اللفات",modeEn:"Winding insulation breakdown",S:7,O:2,D:6}];
+let fmeaRows=FMEA_DEFAULTS.map(r=>({...r,pristine:true}));
+function fmeaText(r,field){if(r.pristine)return LANG==="ar"?r[field+"Ar"]:r[field+"En"];return r[field]||"";}
+function apOf(S,O,RPN){if(S>=9||RPN>=200||(S>=7&&O>=6))return T("عالٍ","High");
+ if(RPN>=80||S>=7)return T("متوسط","Medium");return T("منخفض","Low");}
+function buildFmea(){const tb=$("out_fmea");tb.textContent="";
+ fmeaRows.forEach((r,i)=>{const tr=document.createElement("tr");
+  const mkInput=(val,type,fn,label)=>{const inp=document.createElement("input");inp.type=type;inp.value=val;
+   if(type==="number"){inp.min=1;inp.max=10;inp.step=1;inp.style.minWidth="64px";}
+   inp.setAttribute("aria-label",label);
+   inp.addEventListener("input",()=>{fn(inp.value);render();});return inp;};
+  const tdItem=document.createElement("td");
+  tdItem.appendChild(mkInput(fmeaText(r,"item"),"text",v=>{const m=fmeaText(r,"mode");r.pristine=false;r.item=v;r.mode=m;},
+   T("عنصر FMEA صف ","FMEA item row ")+(i+1)));
+  const tdMode=document.createElement("td");
+  tdMode.appendChild(mkInput(fmeaText(r,"mode"),"text",v=>{const it=fmeaText(r,"item");r.pristine=false;r.mode=v;r.item=it;},
+   T("نمط فشل FMEA صف ","FMEA failure mode row ")+(i+1)));
+  tr.appendChild(tdItem);tr.appendChild(tdMode);
+  ["S","O","D"].forEach(key=>{const td=document.createElement("td");
+   td.appendChild(mkInput(r[key],"number",v=>r[key]=v,key+T(" صف "," row ")+(i+1)));tr.appendChild(td);});
+  const tdR=document.createElement("td");tdR.className="num";tdR.id="fmea_rpn_"+i;
+  const tdA=document.createElement("td");tdA.className="num";tdA.id="fmea_ap_"+i;
+  const tdDel=document.createElement("td");const del=document.createElement("button");
+  del.type="button";del.className="btn ghost";del.textContent=I18N.fmeaDel[LANG==="ar"?0:1];
+  del.addEventListener("click",()=>{
+   if(fmeaRows.length<=1){logEvent("لا يمكن حذف الصف الأخير في FMEA.","Cannot delete the last FMEA row.");return;}
+   fmeaRows.splice(i,1);buildFmea();render();
+   const btns=$("out_fmea").querySelectorAll("button");
+   if(btns.length)btns[Math.min(i,btns.length-1)].focus();});
+  tdDel.appendChild(del);
+  tr.appendChild(tdR);tr.appendChild(tdA);tr.appendChild(tdDel);tb.appendChild(tr);});}
+function fmeaCalc(){
+ if(fmeaRows.length===0)throw err("لا صفوف FMEA.","No FMEA rows.");
+ let maxRpn=0;const out=[];
+ fmeaRows.forEach((r,i)=>{const S=Number(r.S),O=Number(r.O),D=Number(r.D);
+  [S,O,D].forEach(v=>{if(!Number.isInteger(v)||v<1||v>10)
+   throw err("S/O/D يجب أن تكون أعداداً صحيحة 1–10 (صف "+(i+1)+").","S/O/D must be integers 1–10 (row "+(i+1)+").");});
+  const RPN=S*O*D;maxRpn=Math.max(maxRpn,RPN);
+  const elR=$("fmea_rpn_"+i),elA=$("fmea_ap_"+i);
+  if(elR)elR.textContent=String(RPN);if(elA)elA.textContent=apOf(S,O,RPN);
+  out.push({item:fmeaText(r,"item"),mode:fmeaText(r,"mode"),S,O,D,RPN,AP_simplified:apOf(S,O,RPN)});});
+ setKpi("kRPN",String(maxRpn));
+ STATE.fmea={inputs:{rows:out.map(r=>({item:r.item,mode:r.mode,S:r.S,O:r.O,D:r.D}))},
+  results:{rows:out,max_RPN:maxRpn}};}
+/* ---------- strict CSV parsing shared ---------- */
+const DEC_RE=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+function parseCsvStrict(text,header,ncols){
+ if(new Blob([text]).size>2*1024*1024)throw err("النص أكبر من 2MB.","Text exceeds 2MB.");
+ const lines=text.split(/\r\n|\r|\n/);
+ /* drop only trailing empty lines */
+ while(lines.length&&lines[lines.length-1].trim()==="")lines.pop();
+ if(lines.length<2)throw err("يلزم ترويسة وصف بيانات واحد على الأقل.","A header and at least one data row are required.");
+ if(lines[0].replace(/^\uFEFF/,"").trim()!==header)throw err("الترويسة يجب أن تكون بالضبط: "+header,"Header must be exactly: "+header);
+ if(lines.length-1>5000)throw err("أكثر من 5000 صف بيانات.","More than 5000 data rows.");
+ const out=[];
+ for(let i=1;i<lines.length;i++){const ln=i+1,raw=lines[i];
+  if(raw.trim()==="")throw err("سطر فارغ في السطر "+ln+" — احذفه صراحة.","Blank line at line "+ln+" — remove it explicitly.");
+  const cells=raw.split(",");
+  if(cells.length!==ncols)throw err("السطر "+ln+": يلزم "+ncols+" أعمدة بالضبط.","Line "+ln+": exactly "+ncols+" columns required.");
+  out.push({ln,cells:cells.map(c=>c.trim())});}
+ return out;}
+function strictPosNum(s,ln){if(!DEC_RE.test(s))throw err("السطر "+ln+": «"+s+"» ليس رقماً عشرياً صالحاً.","Line "+ln+": \""+s+"\" is not a valid decimal number.");
+ const v=Number(s);if(!isFinite(v)||v<=0)throw err("السطر "+ln+": القيمة يجب أن تكون موجبة منتهية.","Line "+ln+": value must be positive and finite.");
+ if(v>1e12)throw err("السطر "+ln+": القيمة ضخمة جداً (>1e12).","Line "+ln+": value too large (>1e12).");
+ return v;}
+/* ---------- 7 Duane / Crow-AMSAA growth ---------- */
+const DUANE_SAMPLE="time,cumulative_failures\n100,3\n250,6\n500,10\n900,15\n1400,20\n2000,25\n2800,30\n3800,35\n5000,40";
+let duaneSource="synthetic",duaneDirty=false;
+let growthCacheText=null;
+function growthCalc(){
+ if(!duaneDirty&&STATE.growth&&growthCacheText===$("in_duane").value)return;
+ if(duaneDirty)throw err("عدّلت النص — اضغط «لائم النمو» لإعادة الملاءمة.","Text edited — press \"Fit growth\" to refit.");
+ const text=$("in_duane").value;
+ const parsed=parseCsvStrict(text,"time,cumulative_failures",2);
+ if(parsed.length<3)throw err("يلزم 3 نقاط على الأقل لملاءمة النمو.","At least 3 points are required for the growth fit.");
+ const pts=parsed.map(r=>{const n=strictPosNum(r.cells[1],r.ln);
+  if(!Number.isInteger(n))throw err("السطر "+r.ln+": الفشل التراكمي عدّ صحيح.","Line "+r.ln+": cumulative failures must be a whole count.");
+  return{t:strictPosNum(r.cells[0],r.ln),n,ln:r.ln};});
+ for(let i=1;i<pts.length;i++){
+  if(pts[i].t<=pts[i-1].t)throw err("السطر "+pts[i].ln+": الزمن يجب أن يتزايد تماماً.","Line "+pts[i].ln+": time must strictly increase.");
+  if(pts[i].n<pts[i-1].n)throw err("السطر "+pts[i].ln+": الفشل التراكمي لا يتناقص.","Line "+pts[i].ln+": cumulative failures cannot decrease.");}
+ if(pts[0].n<1)throw err("الفشل التراكمي يبدأ من 1 على الأقل.","Cumulative failures must start at ≥1.");
+ if(pts[pts.length-1].n===pts[0].n)
+  throw err("الفشل التراكمي ثابت — لا نمو قابل للقياس (β=0 وR² غير معرّفة).","Cumulative failures are constant — no measurable growth (β=0, R² undefined).");
+ const xs=pts.map(p=>Math.log(p.t)),ys=pts.map(p=>Math.log(p.n)),n=pts.length;
+ const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;
+ let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx);}
+ if(sxx===0)throw err("لا تباين في الزمن.","No variation in time.");
+ const beta=sxy/sxx,lnLam=my-beta*mx,lam=Math.exp(lnLam);
+ let ssRes=0,ssTot=0;for(let i=0;i<n;i++){const yh=lnLam+beta*xs[i];
+  ssRes+=(ys[i]-yh)*(ys[i]-yh);ssTot+=(ys[i]-my)*(ys[i]-my);}
+ const r2=1-ssRes/ssTot,alpha=1-beta;
+ const tLast=pts[n-1].t,nLast=pts[n-1].n;
+ const nFit=lam*Math.pow(tLast,beta);
+ const rocof=lam*beta*Math.pow(tLast,beta-1),instMtbf=rocof>0?1/rocof:Infinity;
+ const cumMtbf=tLast/nLast;
+ rows("out_growth",[
+  [T("مصدر البيانات","Data source"),duaneSource==="synthetic"?T("عيّنة اصطناعية موسومة","Labelled synthetic sample"):T("بياناتك","Your data")],
+  [T("نقاط","Points"),String(n)],
+  [T("Crow-AMSAA β (ميل ln–ln)","Crow-AMSAA β (ln–ln slope)"),fmt(beta,5)],
+  [T("Crow-AMSAA λ","Crow-AMSAA λ"),fmt(lam,6)],
+  [T("معدل نمو Duane α=1−β","Duane growth rate α=1−β"),fmt(alpha,5)],
+  [T("R² للملاءمة ln–ln","ln–ln fit R²"),fmt(r2,5)],
+  [T("MTBF تراكمي عند آخر نقطة (h)","Cumulative MTBF at last point (h)"),fmt(cumMtbf,2)],
+  [T("N ملاءمة عند آخر زمن λt^β","Fitted N at last time λt^β"),fmt(nFit,3)],
+  [T("MTBF لحظي من الملاءمة 1/(λβt^(β−1)) ‏(h)","Fitted instantaneous MTBF 1/(λβt^(β−1)) (h)"),beta>0?fmt(instMtbf,2):"—"],
+  [T("ROCOF من الملاءمة عند آخر زمن (/1000h)","Fitted ROCOF at last time (/1000h)"),fmt(rocof*1000,5)]]);
+ setKpi("kDuane",fmt(alpha,4));
+ lineChart("chartGrowth",[{name:"λt^β",color:COLORS[2],
+   pts:Array.from({length:81},(_,j)=>{const x=pts[0].t+(tLast-pts[0].t)*j/80;return[x,lam*Math.pow(x,beta)];})}],
+  "t (h)","N(t)",pts.map(p=>[p.t,p.n]));
+ growthCacheText=text;
+ STATE.growth={source:duaneSource,inputs:{points:pts.map(p=>({time:p.t,cumulative_failures:p.n}))},
+  results:{beta,lambda:lam,duane_alpha:alpha,R2:r2,cumulative_mtbf_h:cumMtbf,
+   fitted_N_last:nFit,instantaneous_mtbf_h:beta>0?instMtbf:null,rocof_per_1000h:rocof*1000}};}
+/* ---------- 8 life-data CSV + censored Weibull MLE ---------- */
+const CSV_SAMPLE=["time,status",
+ "412,failed","688,failed","905,censored","1104,failed","1310,failed","1495,censored",
+ "1620,failed","1888,failed","2050,failed","2300,censored","2475,failed","2690,failed",
+ "2905,failed","3150,censored","3380,failed","3610,failed","3900,failed","4200,censored",
+ "4550,failed","4900,failed","5300,censored","5750,failed","6200,censored","6800,censored"].join("\n");
+let csvSource="synthetic",csvDirty=false,csvFileNameRaw="";
+function weibLogLik(beta,eta,data){let ll=0;
+ for(const d of data){const z=d.t/eta;
+  if(d.failed)ll+=Math.log(beta)-beta*Math.log(eta)+(beta-1)*Math.log(d.t)-Math.pow(z,beta);
+  else ll+=-Math.pow(z,beta);}
+ return ll;}
+let csvCacheText=null;
+function csvCalc(){
+ if(!csvDirty&&STATE.csv&&csvCacheText===$("in_csv").value)return;
+ if(csvDirty)throw err("عدّلت النص — اضغط «حلّل CSV» لإعادة التحليل.","Text edited — press \"Analyse CSV\" to re-analyse.");
+ const text=$("in_csv").value;
+ const parsed=parseCsvStrict(text,"time,status",2);
+ if(parsed.length<3)throw err("يلزم 3 صفوف على الأقل.","At least 3 rows are required.");
+ const data=parsed.map(r=>{const t=strictPosNum(r.cells[0],r.ln);
+  const st=r.cells[1];
+  if(st!=="failed"&&st!=="censored")
+   throw err("السطر "+r.ln+": status يجب أن تكون failed أو censored فقط.","Line "+r.ln+": status must be exactly failed or censored.");
+  return{t,failed:st==="failed"};});
+ const fails=data.filter(d=>d.failed),r=fails.length;
+ if(r<2)throw err("يلزم فشلان على الأقل لملاءمة Weibull MLE.","At least 2 failures are required for Weibull MLE.");
+ const failTimes=fails.map(d=>d.t);
+ if(Math.max(...failTimes)===Math.min(...failTimes)&&data.every(d=>d.t===failTimes[0]))
+  throw err("كل الأزمنة متطابقة — β غير معرّفة (تتجه للانهاية).","All times identical — β is undefined (tends to infinity).");
+ /* profile score in scaled time for stability */
+ const scale=failTimes.slice().sort((a,b)=>a-b)[Math.floor(r/2)]||1;
+ const ds=data.map(d=>({t:d.t/scale,failed:d.failed}));
+ const sumLogFail=ds.filter(d=>d.failed).reduce((a,d)=>a+Math.log(d.t),0);
+ const score=beta=>{let s1=0,s2=0;
+  for(const d of ds){const w=Math.pow(d.t,beta);s1+=w;s2+=w*Math.log(d.t);}
+  return 1/beta+sumLogFail/r-s2/s1;};
+ let lo=0.01,hi=200;
+ if(!isFinite(score(lo))||!isFinite(score(hi))||score(lo)<0||score(hi)>0)
+  throw err("لا جذر لمعادلة MLE في β∈[0.01,200] — البيانات لا تناسب Weibull بهذا النطاق.","No MLE root for β in [0.01,200] — data do not fit Weibull in this range.");
+ for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(score(mid)>0)lo=mid;else hi=mid;}
+ const beta=(lo+hi)/2;
+ const etaScaled=Math.pow(ds.reduce((a,d)=>a+Math.pow(d.t,beta),0)/r,1/beta);
+ const eta=etaScaled*scale;
+ if(!isFinite(beta)||!isFinite(eta)||eta<=0)
+  throw err("نسبة أزمنة قصوى سبّبت فيضاً عددياً في MLE — راجع وحدات/قيم الأزمنة.","Extreme time ratios caused numerical overflow in the MLE — check time units/values.");
+ const mttf=eta*gammaFn(1+1/beta),b10=eta*Math.pow(-Math.log(0.9),1/beta),b50=eta*Math.pow(Math.log(2),1/beta);
+ /* approximate Fisher CI via numeric Hessian on (ln beta, ln eta) */
+ const ll0=(lb,le)=>weibLogLik(Math.exp(lb),Math.exp(le),data);
+ const x0=Math.log(beta),y0=Math.log(eta),h=1e-4;
+ const f00=ll0(x0,y0);
+ const hxx=(ll0(x0+h,y0)-2*f00+ll0(x0-h,y0))/(h*h);
+ const hyy=(ll0(x0,y0+h)-2*f00+ll0(x0,y0-h))/(h*h);
+ const hxy=(ll0(x0+h,y0+h)-ll0(x0+h,y0-h)-ll0(x0-h,y0+h)+ll0(x0-h,y0-h))/(4*h*h);
+ const det=hxx*hyy-hxy*hxy;
+ let betaCI=null,etaCI=null;
+ if(det>0&&hxx<0&&hyy<0){const varLb=-hyy/det,varLe=-hxx/det;
+  if(varLb>0&&varLe>0){betaCI=[beta*Math.exp(-1.96*Math.sqrt(varLb)),beta*Math.exp(1.96*Math.sqrt(varLb))];
+   etaCI=[eta*Math.exp(-1.96*Math.sqrt(varLe)),eta*Math.exp(1.96*Math.sqrt(varLe))];}}
+ /* approximate Kaplan-Meier points for display */
+ const sorted=data.slice().sort((a,b)=>a.t-b.t);let atRisk=sorted.length,km=1;const kmPts=[[0,1]];
+ for(let i=0;i<sorted.length;){const t=sorted[i].t;let dFail=0,dCens=0;
+  while(i<sorted.length&&sorted[i].t===t){sorted[i].failed?dFail++:dCens++;i++;}
+  if(dFail>0&&atRisk>0){km*=1-dFail/atRisk;kmPts.push([t,km]);}
+  atRisk-=dFail+dCens;}
+ rows("out_csv",[
+  [T("مصدر البيانات","Data source"),csvSource==="synthetic"?T("عيّنة اصطناعية موسومة","Labelled synthetic sample"):T("بياناتك","Your data")],
+  [T("صفوف / فشل / رقابة","Rows / failures / censored"),data.length+" / "+r+" / "+(data.length-r)],
+  [T("β ملاءمة MLE","Fitted β (MLE)"),fmt(beta,5)],
+  [T("η ملاءمة MLE ‏(h)","Fitted η (MLE) (h)"),fmt(eta,2)],
+  [T("فترة ثقة β تقريبية 95٪ (Fisher، موسومة)","Approx. 95% CI for β (Fisher, labelled)"),betaCI?fmt(betaCI[0],4)+" … "+fmt(betaCI[1],4):"—"],
+  [T("فترة ثقة η تقريبية 95٪ (Fisher، موسومة)","Approx. 95% CI for η (Fisher, labelled)"),etaCI?fmt(etaCI[0],1)+" … "+fmt(etaCI[1],1):"—"],
+  [T("MTTF من الملاءمة (h)","Fitted MTTF (h)"),fmt(mttf,2)],
+  [T("B10 من الملاءمة (h)","Fitted B10 (h)"),fmt(b10,2)],
+  [T("B50 من الملاءمة (h)","Fitted B50 (h)"),fmt(b50,2)],
+  [T("Log-likelihood عند MLE","Log-likelihood at MLE"),fmt(f00,4)]]);
+ setKpi("kCsvBeta",fmt(beta,4));
+ const tmax=Math.max(...data.map(d=>d.t))*1.1;
+ lineChart("chartCsv",[{name:"Weibull MLE R(t)",color:COLORS[0],
+   pts:Array.from({length:101},(_,j)=>{const x=tmax*j/100;return[x,Math.exp(-Math.pow(x/eta,beta))];})}],
+  "t (h)","R(t)",kmPts);
+ csvCacheText=text;
+ STATE.csv={source:csvSource,inputs:{rows:data.map(d=>({time:d.t,status:d.failed?"failed":"censored"}))},
+  results:{n:data.length,failures:r,censored:data.length-r,beta,eta_h:eta,
+   beta_ci95_approx:betaCI,eta_ci95_approx:etaCI,mttf_h:mttf,B10_h:b10,B50_h:b50,loglik:f00}};}
+/* ---------- render orchestration ---------- */
+const SECTIONS=[
+ {key:"dist",fn:distCalc,chart:"chartDist",kpis:["kR","kF","kHaz","kMTTF","kB10","kB50"]},
+ {key:"rbd",fn:rbdCalc,chart:"chartRbd",kpis:["kSysR","kBirn"]},
+ {key:"avail",fn:availCalc,chart:"chartAvail",kpis:["kAi","kAo","kMarkov","kROCOF"]},
+ {key:"pm",fn:pmCalc,chart:"chartPm",kpis:["kAgeCost"]},
+ {key:"spares",fn:sparesCalc,chart:"chartSpares",kpis:["kSpareOpt","kFill"]},
+ {key:"fmea",fn:fmeaCalc,chart:null,kpis:["kRPN"]},
+ {key:"growth",fn:growthCalc,chart:"chartGrowth",kpis:["kDuane"]},
+ {key:"csv",fn:csvCalc,chart:"chartCsv",kpis:["kCsvBeta"]}];
+function render(){
+ let invalid=0;
+ SECTIONS.forEach(s=>{const warn=$("warn_"+s.key);
+  try{s.fn();if(warn){warn.className="warn";warn.textContent="";}}
+  catch(e){invalid++;STATE[s.key]=null;s.kpis.forEach(k=>setKpi(k,null));
+   const out=$("out_"+s.key);if(out&&s.key!=="fmea")out.textContent="";
+   if(s.chart){const cv=$(s.chart);const{ctx,w,h}=prepCanvas(cv);ctx.clearRect(0,0,w,h);
+    ctx.fillStyle="#f87171";ctx.font="700 14px system-ui";ctx.fillText("—",w/2,h/2);}
+   if(s.key==="fmea")fmeaRows.forEach((_,i)=>{const a=$("fmea_rpn_"+i),b=$("fmea_ap_"+i);
+    if(a)a.textContent="—";if(b)b.textContent="—";});
+   if(warn){warn.className="warn show";warn.textContent="⚠ "+(LANG==="ar"?(e.ar||e.message):(e.en||e.message));}}});
+ $("dashStatus").textContent=invalid===0?I18N.dashOk[LANG==="ar"?0:1]:
+  T(invalid+" قسم غير صالح — مؤشراته ممسوحة حتى تُصحَّح المدخلات.",invalid+" invalid section(s) — indicators cleared until inputs are fixed.");
+ drawDashChart();}
+function drawDashChart(){
+ const items=[["kR",T("Weibull R ٪","Weibull R %")],["kSysR",T("نظام RBD ٪","RBD system %")],
+  ["kAi",T("توفر inherent ٪","Inherent avail. %")],["kAo",T("توفر operational ٪","Operational avail. %")],
+  ["kMarkov",T("Markov ثلاثي ٪","3-state Markov %")],["kFill",T("Fill rate ٪","Fill rate %")]];
+ const vals=items.map(([k])=>{const v=parseFloat(KPI_VAL[k]);return isFinite(v)?v:null;});
+ barChart("chartDash",items.map(i=>i[1]),vals,"%");}
+/* ---------- export ---------- */
+function flatten(prefix,obj,out,source){
+ if(obj===null||obj===undefined){out.push({key:prefix,value:"",source});return;}
+ if(typeof obj==="number"&&!isFinite(obj)){out.push({key:prefix,value:"non-finite",source});return;}
+ if(Array.isArray(obj)){obj.forEach((v,i)=>flatten(prefix+"["+i+"]",v,out,source));return;}
+ if(typeof obj==="object"){Object.keys(obj).forEach(k=>flatten(prefix?prefix+"."+k:k,obj[k],out,source));return;}
+ out.push({key:prefix,value:obj,source});}
+function exportData(){
+ const sections={};
+ const RAW={dist:["in_t","in_beta","in_eta","in_gamma","in_theta","in_muln","in_sigln","in_muN","in_sigN"],
+  rbd:["in_r1","in_r2","in_r3","in_r4","in_r5","in_topo","in_k"],
+  avail:["in_mtbf","in_mttr","in_mldt","in_mission","in_l1","in_l2","in_mu1","in_mu2","in_wdeg","in_amsaaL","in_amsaaB","in_amsaaT"],
+  pm:["in_pmBeta","in_pmEta","in_cp","in_cf","in_insp"],
+  spares:["in_spRate","in_spPeriod","in_spFleet","in_spStock","in_spTarget"],
+  fmea:[],growth:["in_duane"],csv:["in_csv"]};
+ SECTIONS.forEach(s=>{if(STATE[s.key])sections[s.key]=STATE[s.key];
+  else{const raw={};(RAW[s.key]||[]).forEach(id=>raw[id]=$(id).value);
+   if(s.key==="fmea")raw.rows=fmeaRows.map(r=>({item:fmeaText(r,"item"),mode:fmeaText(r,"mode"),S:r.S,O:r.O,D:r.D}));
+   sections[s.key]={invalid:true,raw_inputs:raw};}});
+ const kpis={};KPI_DEFS.forEach(k=>kpis[k]=KPI_VAL[k]===undefined?null:KPI_VAL[k]);
+ return{lab:"LAB 53 Reliability & Maintainability Engineering Lab",dashboard_kpis:kpis,
+  developer:"المطور مرتضى / Developer Mortada · Developer: MURTAZA",
+  exported_at:new Date().toISOString(),lang:LANG,sections,
+  note:"Labelled educational models; synthetic samples are labelled in source fields. Not manufacturer data or safety certification."};}
+function csvCell(v){let s=String(v);
+ if(/^\s*[=+\-@\t\r]/.test(s)&&!/^-\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s))s="'"+s;
+ if(/[",\n\r]/.test(s))s='"'+s.replace(/"/g,'""')+'"';
+ return s;}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);}
+$("dlCsv").addEventListener("click",()=>{
+ const data=exportData(),flat=[];
+ Object.keys(data.sections).forEach(sec=>{
+  const st=data.sections[sec];
+  if(st.invalid){flat.push({section:sec,key:"status",value:"invalid",source:""});
+   const tmpI=[];flatten("raw_inputs",st.raw_inputs||{},tmpI,"entered_values");
+   tmpI.forEach(r=>flat.push({section:sec,key:r.key,value:r.value,source:r.source}));return;}
+  const src=st.source||"educational_defaults_or_user_inputs";const tmp=[];
+  flatten("",{inputs:st.inputs,results:st.results},tmp,src);
+  tmp.forEach(r=>flat.push({section:sec,key:r.key,value:r.value,source:r.source}));});
+ KPI_DEFS.forEach(k=>flat.unshift({section:"dashboard",key:k,
+  value:KPI_VAL[k]===undefined||KPI_VAL[k]===null?"":KPI_VAL[k],source:"computed_live"}));
+ const lines=["section,key,value,source"].concat(flat.map(r=>
+  [r.section,r.key,r.value,r.source].map(csvCell).join(",")));
+ download("lab53-reliability-results.csv",lines.join("\n"),"text/csv;charset=utf-8");
+ logEvent("نُزّل تصدير CSV.","CSV export downloaded.");});
+$("dlJson").addEventListener("click",()=>{
+ download("lab53-reliability-results.json",JSON.stringify(exportData(),null,2),"application/json");
+ logEvent("نُزّل تصدير JSON.","JSON export downloaded.");});
+/* ---------- Sabouna ---------- */
+const sabHistory=[];let sabBusy=false;
+function addMsg(text,who){const box=$("sabMsgs");const d=document.createElement("div");
+ d.className="msg "+who;d.textContent=text;box.appendChild(d);box.scrollTop=1e9;return d;}
+function csvAnswer(){const c=STATE.csv;
+ if(!c)return T("بيانات CSV غير صالحة حالياً — راجع رسالة الخطأ في القسم.","CSV data currently invalid — see the section error message.");
+ return T("ملاءمة Weibull MLE: β="+fmt(c.results.beta,4)+"، η="+fmt(c.results.eta_h,1)+"h، فشل="+c.results.failures+" ورقابة="+c.results.censored+"، B10="+fmt(c.results.B10_h,1)+"h. المصدر: "+(c.source==="synthetic"?"عيّنة اصطناعية موسومة":"بياناتك")+". فترات الثقة تقريبية Fisher موسومة.",
+  "Weibull MLE fit: β="+fmt(c.results.beta,4)+", η="+fmt(c.results.eta_h,1)+"h, failures="+c.results.failures+", censored="+c.results.censored+", B10="+fmt(c.results.B10_h,1)+"h. Source: "+(c.source==="synthetic"?"labelled synthetic sample":"your data")+". CIs are labelled approximate Fisher.");}
+function growthAnswer(){const g=STATE.growth;
+ if(!g)return T("قسم النمو غير صالح حالياً.","The growth section is currently invalid.");
+ return T("β النمو="+fmt(g.results.beta,4)+"، α Duane="+fmt(g.results.duane_alpha,4)+"، R²="+fmt(g.results.R2,4)+"، MTBF لحظي من الملاءمة="+fmt(g.results.instantaneous_mtbf_h,1)+"h. مصدر البيانات: "+(g.source==="synthetic"?"عيّنة اصطناعية موسومة":"بياناتك")+".",
+  "Growth β="+fmt(g.results.beta,4)+", Duane α="+fmt(g.results.duane_alpha,4)+", R²="+fmt(g.results.R2,4)+", fitted instantaneous MTBF="+fmt(g.results.instantaneous_mtbf_h,1)+"h. Data source: "+(g.source==="synthetic"?"labelled synthetic sample":"your data")+".");}
+function localAnswer(q){
+ const s=q.toLowerCase();
+ const general=/(capital|weather|joke|recipe|football|movie|song|president|cook|عاصمة|طقس|نكتة|وصفة|كرة قدم|فيلم|أغنية|رئيس|أطبخ|طبخ|من هو|who is|who won)/.test(s);
+ if(general)return null;
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ const d=STATE.dist,r=STATE.rbd,a=STATE.avail,p=STATE.pm,sp=STATE.spares,f=STATE.fmea,g=STATE.growth,c=STATE.csv;
+ if(has("weibull mle","mle","csv","بيانات عمر","life data"))return csvAnswer();
+ if(has("duane","نمو الموثوقية","reliability growth"))return growthAnswer();
+ if(has("weibull","ويبل","b10","b50","mttf","hazard","معدل الخطر","توزيع","distribution","exponential","أسّي","lognormal","لوغاريتمي","normal distribution","توزيع طبيعي")){
+  if(!d)return T("قسم التوزيعات غير صالح حالياً — صحّح المدخلات أولاً.","The distributions section is currently invalid — fix the inputs first.");
+  let idx=0;
+  if(has("exponential","أسّي"))idx=1;else if(has("lognormal","لوغاريتمي"))idx=2;
+  else if(has("normal distribution","توزيع طبيعي"))idx=3;
+  const w=d.results[idx];
+  return T(w.name+" عند t="+d.inputs.t+"h: ‏R="+fmt(w.R,5)+"، F="+fmt(w.F,5)+"، h="+fmt(w.h_per_1000h,5)+"/1000h، MTTF="+fmt(w.MTTF_h,1)+"h، B10="+fmt(w.B10_h,1)+"h، B50="+fmt(w.B50_h,1)+"h.",
+   w.name+" at t="+d.inputs.t+"h: R="+fmt(w.R,5)+", F="+fmt(w.F,5)+", h="+fmt(w.h_per_1000h,5)+"/1000h, MTTF="+fmt(w.MTTF_h,1)+"h, B10="+fmt(w.B10_h,1)+"h, B50="+fmt(w.B50_h,1)+"h.");}
+ if(has("rbd","birnbaum","كتل الموثوقية","reliability block","bridge reliability","موثوقية الجسر","k-out")){
+  if(!r)return T("قسم RBD غير صالح حالياً.","The RBD section is currently invalid.");
+  const bi=r.results.birnbaum,mx=Math.max(...bi);
+  const topoName={series:T("تسلسلي","series"),parallel:T("توازي","parallel"),koutn:r.inputs.k+T(" من 5","-out-of-5"),bridge:T("جسر","bridge")}[r.inputs.topology];
+  return T("موثوقية النظام ("+topoName+") = "+fmt(r.results.selected_R,6)+". أهم مكوّن Birnbaum هو "+"ABCDE"[bi.indexOf(mx)]+" بقيمة "+fmt(mx,5)+" — تحسينه يعطي أكبر مكسب. المكوّنات مفترضة مستقلة (موسوم).",
+   "System reliability ("+topoName+") = "+fmt(r.results.selected_R,6)+". The most Birnbaum-important component is "+"ABCDE"[bi.indexOf(mx)]+" at "+fmt(mx,5)+" — improving it gains most. Components are assumed independent (labelled).");}
+ if(has("preventive","وقائية","استبدال عمري","age replacement","فحص","inspection","صيانة","maintenance")){
+  if(!p)return T("قسم الصيانة الوقائية غير صالح حالياً.","The preventive-maintenance section is currently invalid.");
+  return p.results.finite_optimum?
+   T("فترة الاستبدال المثلى T*="+fmt(p.results.T_star_h,1)+"h بمعدل كلفة "+fmt(p.results.g_star,6)+"/h، توفير "+fmt(p.results.saving_pct,2)+"٪ مقابل التشغيل حتى الفشل (نموذج مبسط موسوم).",
+     "Optimal replacement age T*="+fmt(p.results.T_star_h,1)+"h at cost rate "+fmt(p.results.g_star,6)+"/h, saving "+fmt(p.results.saving_pct,2)+"% vs run-to-failure (labelled simplified model)."):
+   T("لا أمثلية منتهية بالمدخلات الحالية — التشغيل حتى الفشل أرخص بمعدل "+fmt(p.results.g_star,6)+"/h (يحدث عادة عند β≤1 أو Cp قريبة من Cf).",
+     "No finite optimum with current inputs — run-to-failure is cheapest at "+fmt(p.results.g_star,6)+"/h (typical when β≤1 or Cp≈Cf).");}
+ if(has("availab","توفر","mtbf","mttr","markov","rocof","amsaa","قابلية الصيانة","maintainability")){
+  if(!a)return T("قسم التوفر غير صالح حالياً.","The availability section is currently invalid.");
+  return T("توفر inherent="+pct(a.results.A_inherent)+"٪، operational تقريبي="+pct(a.results.A_operational_approx)+"٪، Markov ثلاثي موزون="+pct(a.results.A_3state_weighted)+"٪، ROCOF="+fmt(a.results.rocof_per_1000h,5)+"/1000h وMTBF لحظي="+fmt(a.results.instant_mtbf_h,1)+"h.",
+   "Inherent availability="+pct(a.results.A_inherent)+"%, approx. operational="+pct(a.results.A_operational_approx)+"%, weighted 3-state Markov="+pct(a.results.A_3state_weighted)+"%, ROCOF="+fmt(a.results.rocof_per_1000h,5)+"/1000h, instantaneous MTBF="+fmt(a.results.instant_mtbf_h,1)+"h.");}
+ if(has("spare","قطع غيار","poisson","مخزون القطع","fill rate","spare stock")){
+  if(!sp)return T("قسم قطع الغيار غير صالح حالياً.","The spares section is currently invalid.");
+  return T("متوسط الطلب μ="+fmt(sp.results.mu,3)+"، مستوى الخدمة الحالي="+pct(sp.results.service_level)+"٪، fill rate="+pct(sp.results.fill_rate)+"٪، والمخزون الأمثل للهدف="+sp.results.optimal_stock+" قطعة (طلب Poisson مبسط موسوم).",
+   "Mean demand μ="+fmt(sp.results.mu,3)+", current service level="+pct(sp.results.service_level)+"%, fill rate="+pct(sp.results.fill_rate)+"%, optimal stock for target="+sp.results.optimal_stock+" units (labelled simplified Poisson demand).");}
+ if(has("fmea","rpn","أنماط الفشل","failure mode")){
+  if(!f)return T("جدول FMEA غير صالح — S/O/D أعداد صحيحة 1–10.","FMEA table invalid — S/O/D must be integers 1–10.");
+  const top=f.results.rows.reduce((m,x)=>x.RPN>m.RPN?x:m,f.results.rows[0]);
+  return T("أعلى RPN هو "+top.RPN+" للعنصر «"+top.item+"» ("+top.mode+") وAP* مبسط="+top.AP_simplified+". AP هنا تعليمي مبسط وليس معيار AIAG-VDA الرسمي.",
+   "Highest RPN is "+top.RPN+" for \""+top.item+"\" ("+top.mode+"), simplified AP*="+top.AP_simplified+". AP here is an educational simplification, not the official AIAG-VDA standard.");}
+ if(has("duane","نمو الموثوقية","reliability growth")){
+  if(!g)return T("قسم النمو غير صالح حالياً.","The growth section is currently invalid.");
+  return T("β النمو="+fmt(g.results.beta,4)+"، α Duane="+fmt(g.results.duane_alpha,4)+"، R²="+fmt(g.results.R2,4)+"، MTBF لحظي="+fmt(g.results.instantaneous_mtbf_h,1)+"h. مصدر البيانات: "+(g.source==="synthetic"?"عيّنة اصطناعية موسومة":"بياناتك")+".",
+   "Growth β="+fmt(g.results.beta,4)+", Duane α="+fmt(g.results.duane_alpha,4)+", R²="+fmt(g.results.R2,4)+", instantaneous MTBF="+fmt(g.results.instantaneous_mtbf_h,1)+"h. Data source: "+(g.source==="synthetic"?"labelled synthetic sample":"your data")+".");}
+ if(has("csv","mle","رقابة","censor","بيانات عمر","life data","ملاءمة weibull","weibull fit")){
+  if(!c)return T("بيانات CSV غير صالحة حالياً — راجع رسالة الخطأ في القسم.","CSV data currently invalid — see the section error message.");
+  return T("ملاءمة Weibull MLE: β="+fmt(c.results.beta,4)+"، η="+fmt(c.results.eta_h,1)+"h، فشل="+c.results.failures+" ورقابة="+c.results.censored+"، B10="+fmt(c.results.B10_h,1)+"h. المصدر: "+(c.source==="synthetic"?"عيّنة اصطناعية موسومة":"بياناتك")+". فترات الثقة تقريبية Fisher موسومة.",
+   "Weibull MLE fit: β="+fmt(c.results.beta,4)+", η="+fmt(c.results.eta_h,1)+"h, failures="+c.results.failures+", censored="+c.results.censored+", B10="+fmt(c.results.B10_h,1)+"h. Source: "+(c.source==="synthetic"?"labelled synthetic sample":"your data")+". CIs are labelled approximate Fisher.");}
+ if(has("المختبر","this lab","reliability lab","مختبر الموثوقية","how do i use","كيف أستخدم","كيف استخدم","شرح المختبر","explain the lab")){
+  return T("هذا مختبر موثوقية وقابلية صيانة تعليمي: عدّل أي مدخل فتتحدث اللوحة (18 مؤشراً) والرسوم فوراً. الأقسام: توزيعات عمر، RBD/Birnbaum، توفر/Markov/ROCOF، استبدال عمري، قطع Poisson، FMEA، نمو Duane، وCSV عمر بملاءمة MLE مع رقابة. اسألني عن أي قسم بقيمك الحية، وصدّر CSV/JSON من قسم التصدير. ليس اعتماد سلامة ولا بيانات مصنّع.",
+   "This is an educational reliability & maintainability lab: edit any input and the 18-indicator dashboard and charts update instantly. Sections: life distributions, RBD/Birnbaum, availability/Markov/ROCOF, age replacement, Poisson spares, FMEA, Duane growth, life-data CSV with censored MLE. Ask me about any section using your live values, and export CSV/JSON from the Export section. Not safety certification or manufacturer data.");}
+ return null;}
+async function askSabouna(q){
+ q=(q||"").trim();if(!q)return;
+ const local=localAnswer(q);
+ addMsg(q,"me");$("chatInput").value="";
+ if(local!==null){addMsg(local,"bot");return;}
+ if(sabBusy){addMsg(T("صابونة تنتظر رداً عاماً سابقاً — جرّب سؤالاً عن المختبر أو انتظر قليلاً.",
+   "Sabouna is waiting for a previous general reply — ask about the lab or wait a moment."),"bot");return;}
+ sabBusy=true;
+ const thinking=addMsg(T("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+ try{
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),45000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"LAB 53 Reliability & Maintainability Engineering",lang:LANG,
+    history:sabHistory.slice(-10)})});
+  let data=null;try{data=await res.json();}catch(_){}
+  clearTimeout(timer);
+  if(res.ok&&data&&typeof data.reply==="string"&&data.reply.trim()){
+   thinking.textContent=data.reply;
+   sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});
+   while(sabHistory.length>10)sabHistory.shift();
+  }else{
+   thinking.textContent=
+    T("خدمة صابونة العامة غير متاحة الآن — جرّب سؤالاً عن المختبر وسأجيب محلياً من قيمك الحية.",
+      "The general Sabouna service is unavailable right now — ask about the lab and I will answer locally from your live values.");}
+ }catch(_){
+  thinking.textContent=T("تعذّر الاتصال بخادم صابونة — جرّب سؤالاً عن المختبر وسأجيب محلياً من قيمك الحية.",
+   "Could not reach the Sabouna server — ask about the lab and I will answer locally from your live values.");}
+ sabBusy=false;$("sabMsgs").scrollTop=1e9;}
+function buildSuggestions(){
+ const sugg=$("sugg");sugg.textContent="";
+ const items=LANG==="ar"?["ما R(t) وB10 الآن؟","أي مكوّن أهم في RBD؟","ما أعلى RPN؟","كيف أستخدم المختبر؟"]
+  :["What are R(t) and B10 now?","Which RBD component matters most?","What is the highest RPN?","How do I use this lab?"];
+ items.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;
+  b.addEventListener("click",()=>askSabouna(t));sugg.appendChild(b);});}
+/* ---------- language ---------- */
+function applyLang(){
+ document.documentElement.lang=LANG;
+ document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const k=el.getAttribute("data-i18n");
+  if(I18N[k])el.textContent=I18N[k][LANG==="ar"?0:1];});
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+  const k=el.getAttribute("data-i18n-ph");
+  if(I18N[k])el.placeholder=I18N[k][LANG==="ar"?0:1];});
+ document.querySelectorAll("[data-i18n-aria]").forEach(el=>{
+  const k=el.getAttribute("data-i18n-aria");
+  if(I18N[k])el.setAttribute("aria-label",I18N[k][LANG==="ar"?0:1]);});
+ $("sabBtn").setAttribute("aria-label",I18N.sabOpen[LANG==="ar"?0:1]);
+ $("langBtn").textContent=I18N.langBtn[LANG==="ar"?0:1];
+ document.title=LANG==="ar"?"LAB 53 — مختبر هندسة الموثوقية وقابلية الصيانة | المطور مرتضى"
+  :"LAB 53 — Reliability & Maintainability Engineering Lab | Developer Mortada";
+ if(csvFileNameRaw)$("csvFileName").textContent=T("الملف: ","File: ")+csvFileNameRaw;
+ growthCacheText=null;csvCacheText=null;
+ buildKpis();buildFmea();buildSuggestions();renderLog();render();}
+$("langBtn").addEventListener("click",()=>{
+ LANG=LANG==="ar"?"en":"ar";
+ try{const u=new URL(location.href);u.searchParams.set("lang",LANG);
+  history.replaceState(null,"",u);}catch(_){}
+ logEvent(LANG==="en"?"بُدّلت اللغة إلى الإنجليزية.":"بُدّلت اللغة إلى العربية.",
+  LANG==="en"?"Language switched to English.":"Language switched to Arabic.");
+ applyLang();});
+/* ---------- wiring ---------- */
+document.querySelectorAll("input,select").forEach(el=>{
+ if(el.id==="in_csvFile"||el.id==="chatInput")return;
+ el.addEventListener("input",render);el.addEventListener("change",render);});
+$("in_duane").addEventListener("input",()=>{duaneDirty=true;duaneSource="user";render();});
+$("in_csv").addEventListener("input",()=>{csvDirty=true;csvSource="user";render();});
+$("duaneBtn").addEventListener("click",()=>{duaneDirty=false;render();
+ if(STATE.growth)logEvent("أُعيدت ملاءمة نمو الموثوقية.","Reliability growth refitted.");});
+$("duaneSample").addEventListener("click",()=>{$("in_duane").value=DUANE_SAMPLE;
+ duaneDirty=false;duaneSource="synthetic";render();});
+$("csvBtn").addEventListener("click",()=>{csvDirty=false;render();
+ if(STATE.csv)logEvent("حُلّلت بيانات عمر CSV.","Life-data CSV analysed.");});
+$("csvSample").addEventListener("click",()=>{$("in_csv").value=CSV_SAMPLE;
+ csvDirty=false;csvSource="synthetic";csvFileNameRaw="";$("csvFileName").textContent="";$("in_csvFile").value="";render();});
+$("csvClear").addEventListener("click",()=>{$("in_csv").value="";
+ csvDirty=false;csvSource="user";csvFileNameRaw="";$("csvFileName").textContent="";$("in_csvFile").value="";render();});
+$("in_csvFile").addEventListener("change",e=>{
+ const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
+ if(file.size>2*1024*1024){csvDirty=false;$("in_csv").value="";csvSource="user";
+  csvFileNameRaw=file.name;$("csvFileName").textContent=T("الملف: ","File: ")+file.name;render();
+  const warn=$("warn_csv");warn.className="warn show";
+  warn.textContent="⚠ "+T("الملف أكبر من 2MB — رُفض.","File exceeds 2MB — rejected.");return;}
+ file.text().then(text=>{$("in_csv").value=text;csvDirty=false;csvSource="user";
+  csvFileNameRaw=file.name;$("csvFileName").textContent=T("الملف: ","File: ")+file.name;
+  render();if(STATE.csv)logEvent("رُفع وحُلّل ملف CSV.","CSV file uploaded and analysed.");})
+ .catch(()=>{const warn=$("warn_csv");warn.className="warn show";
+  warn.textContent="⚠ "+T("تعذّرت قراءة الملف.","Could not read the file.");});});
+$("fmeaAdd").addEventListener("click",()=>{
+ if(fmeaRows.length>=20){logEvent("حد FMEA الأقصى 20 صفاً.","FMEA limit is 20 rows.");return;}
+ fmeaRows.push({pristine:false,item:T("عنصر جديد","New item"),mode:T("نمط فشل جديد","New failure mode"),S:5,O:5,D:5});
+ buildFmea();render();
+ const inputs=$("out_fmea").querySelectorAll("input");
+ if(inputs.length)inputs[inputs.length-5].focus();});
+$("resetBtn").addEventListener("click",()=>{
+ document.querySelectorAll("input,select").forEach(el=>{
+  if(el.id==="chatInput"||el.id==="in_csvFile")return;
+  if(el.dataset.def!==undefined)el.value=el.dataset.def;});
+ $("in_duane").value=DUANE_SAMPLE;duaneDirty=false;duaneSource="synthetic";
+ $("in_csv").value=CSV_SAMPLE;csvDirty=false;csvSource="synthetic";
+ csvFileNameRaw="";$("csvFileName").textContent="";$("in_csvFile").value="";
+ fmeaRows=FMEA_DEFAULTS.map(r=>({...r,pristine:true}));buildFmea();render();
+ logEvent("أُعيدت القيم الافتراضية التعليمية.","Educational defaults restored.");});
+$("chatSend").addEventListener("click",()=>askSabouna($("chatInput").value));
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSabouna($("chatInput").value);});
+$("sabBtn").addEventListener("click",()=>{
+ const p=$("sabPanel"),open=p.classList.toggle("open");
+ $("sabBtn").setAttribute("aria-expanded",String(open));
+ if(open)$("chatInput").focus();});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&$("sabPanel").classList.contains("open")){
+  $("sabPanel").classList.remove("open");
+  $("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}});
+$("sabClose").addEventListener("click",()=>{
+ $("sabPanel").classList.remove("open");
+ $("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();});
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(()=>{growthCacheText=null;csvCacheText=null;render();},180);});
+/* ---------- Sabouna eyes track pointer/touch ---------- */
+(function(){if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const pupils=document.querySelectorAll("#sabBtn .pupil");
+ function move(x,y){const r=$("sabBtn").getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=x-cx,dy=y-cy,dist=Math.hypot(dx,dy)||1;
+  const px=Math.max(-3.5,Math.min(3.5,dx/dist*3.5)),py=Math.max(-4,Math.min(4,dy/dist*4));
+  pupils.forEach(p=>p.style.transform="translate("+px+"px,"+py+"px)");}
+ window.addEventListener("pointermove",e=>move(e.clientX,e.clientY),{passive:true});
+ window.addEventListener("touchmove",e=>{if(e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});})();
+/* ---------- MORTADA ANIMATION SYSTEM v2: hero scene + bg, single rAF ---------- */
+(function(){
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const hero=$("heroCanvas"),bg=$("bgCanvas");
+ const nodes=[[.12,.35],[.12,.68],[.38,.5],[.66,.35],[.66,.68],[.9,.5]];
+ const links=[[0,2],[1,2],[2,3],[2,4],[0,3],[1,4],[3,5],[4,5]];
+ let parts=[];
+ function sizeBg(){const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  bg.width=Math.round(innerWidth*dpr);bg.height=Math.round(innerHeight*dpr);
+  const n=Math.max(26,Math.min(72,Math.round(innerWidth*innerHeight/22000)));
+  parts=Array.from({length:n},(_,i)=>({x:Math.random(),y:Math.random(),
+   vx:(Math.random()-.5)*.0006,vy:(Math.random()-.5)*.0006,r:1+Math.random()*1.8,c:COLORS[i%3]}));}
+ sizeBg();window.addEventListener("resize",sizeBg);
+ let mx=.5,my=.5,gx=innerWidth/2,gy=innerHeight/2,tx=gx,ty=gy;
+ window.addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight;tx=e.clientX;ty=e.clientY;},{passive:true});
+ function drawHero(t){
+  const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  const w=hero.clientWidth||600,h=hero.clientHeight||300;
+  const W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(hero.width!==W)hero.width=W;if(hero.height!==H)hero.height=H;
+  const ctx=hero.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  /* bathtub hazard curve */
+  ctx.strokeStyle="rgba(167,139,250,.85)";ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i=0;i<=100;i++){const x=w*0.06+w*0.88*i/100;
+   const u=i/100,y=h*0.86-(Math.exp(-u*7)*0.55+0.08+Math.pow(u,6)*0.6)*h*0.62;
+   i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();
+  ctx.fillStyle="rgba(196,181,253,.9)";ctx.font="700 12px system-ui";
+  ctx.fillText(LANG==="ar"?"h(t) منحنى الخطر":"h(t) bathtub",w*0.07,h*0.16);
+  /* RBD network */
+  const pts=nodes.map((n,i)=>[n[0]*w+Math.sin(t*0.001+i*1.7)*5,n[1]*h*0.62+Math.cos(t*0.0013+i)*5]);
+  links.forEach(([a,b],li)=>{ctx.strokeStyle="rgba(56,189,248,.55)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();
+   const u=((t*0.00035)+(li*0.13))%1;
+   const px=pts[a][0]+(pts[b][0]-pts[a][0])*u,py=pts[a][1]+(pts[b][1]-pts[a][1])*u;
+   ctx.fillStyle="#6ee7b7";ctx.beginPath();ctx.arc(px,py,3.2,0,7);ctx.fill();});
+  pts.forEach((p,i)=>{const pulse=13+Math.sin(t*0.004+i*1.3)*3;
+   const g=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],pulse*2.2);
+   g.addColorStop(0,COLORS[i%3]);g.addColorStop(1,"rgba(56,189,248,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],pulse*2.2,0,7);ctx.fill();
+   ctx.fillStyle="#0b1e3f";ctx.strokeStyle=COLORS[i%3];ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.arc(p[0],p[1],13,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#eaf6ff";ctx.font="800 12px system-ui";ctx.textAlign="center";
+   ctx.fillText("ABCDEF"[i],p[0],p[1]+4);ctx.textAlign="start";});
+  /* orbiting ring */
+  ctx.strokeStyle="rgba(52,211,153,.4)";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(w/2,h*0.36,Math.min(w*0.42,430),h*0.3,t*0.0002,0,7);ctx.stroke();}
+ function drawBg(){
+  const ctx=bg.getContext("2d");const w=bg.width,h=bg.height;
+  ctx.clearRect(0,0,w,h);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;
+   if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;
+   const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+   if(d2<0.012&&d2>0){p.x+=dx*0.004;p.y+=dy*0.004;}
+   ctx.fillStyle=p.c;ctx.globalAlpha=.75;
+   ctx.beginPath();ctx.arc(p.x*w,p.y*h,p.r*(window.devicePixelRatio>1?1.5:1),0,7);ctx.fill();});
+  ctx.globalAlpha=1;
+  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+   const a=parts[i],b=parts[j],dx=(a.x-b.x)*w,dy=(a.y-b.y)*h;
+   if(dx*dx+dy*dy<120*120){ctx.strokeStyle="rgba(56,189,248,.16)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(a.x*w,a.y*h);ctx.lineTo(b.x*w,b.y*h);ctx.stroke();}}}
+ let running=!document.hidden,rafId=null;
+ function schedule(){if(rafId===null&&running&&!reduced)rafId=requestAnimationFrame(frame);}
+ document.addEventListener("visibilitychange",()=>{running=!document.hidden;
+  if(running)schedule();});
+ function frame(t){
+  rafId=null;
+  if(!running)return;
+  drawHero(t||0);drawBg();
+  gx+=(tx-gx)*0.08;gy+=(ty-gy)*0.08;
+  $("mzGlow").style.transform="translate("+(gx-210)+"px,"+(gy-210)+"px)";
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $("mzScroll").style.width=(max>0?(scrollY/max*100):0)+"%";
+  schedule();}
+ function scrollBar(){const max=document.documentElement.scrollHeight-innerHeight;
+  $("mzScroll").style.width=(max>0?(scrollY/max*100):0)+"%";}
+ window.addEventListener("scroll",scrollBar,{passive:true});
+ if(reduced){drawHero(1200);scrollBar();
+  window.addEventListener("resize",()=>{drawHero(1200);scrollBar();});}
+ else schedule();})();
+/* ---------- init ---------- */
+document.querySelectorAll("input,select").forEach(el=>{el.dataset.def=el.value;});
+$("in_duane").value=DUANE_SAMPLE;
+$("in_csv").value=CSV_SAMPLE;
+logEvent("فُتح المختبر — اللوحة حية من القيم الافتراضية التعليمية، وبيانات CSV والنمو عيّنات اصطناعية موسومة.",
+ "Lab opened — dashboard live from educational defaults; CSV and growth data are labelled synthetic samples.");
+applyLang();
+</script>
+</body></html>
